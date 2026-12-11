@@ -1,16 +1,31 @@
 # DocuMind
 
-Question answering over documentation, built **evaluation-first**: the question set and the metrics came before the pipeline, so every design choice is measured instead of guessed. Answers cite their source passage, and questions the docs do not cover are refused.
+Ask the Express 5 documentation a question. DocuMind answers with a sentence copied from the docs, highlights it on the original page, and says "not in the docs" when the docs don't cover it. It was built **evaluation-first**: the 50-question test set and the metrics came before the pipeline, so every design choice is measured instead of guessed.
 
-**What it is:** a retrieval pipeline (chunking, keyword search, a local semantic index, rank fusion, a reranker), an answer step with abstention, a streaming chat UI, and the evaluation harness that decided each part.
-**What it is not (yet):** a model-generated answer system measured end to end. That needs a model key; the scripts are written and tested with mocks, and the numbers are marked pending below.
+**Live demo:** [documind-opal-alpha.vercel.app](https://documind-opal-alpha.vercel.app) (no account, no API key)
+
+![DocuMind answering a question with the source sentence highlighted](public/og.png)
+
+## Results at a glance
+
+| What | Result | How it was measured |
+|---|---|---|
+| Retrieval, shipped pipeline | recall@1 **71.4%**, recall@5 **91.4%**, MRR 0.784 | 35 answerable questions, `npm run eval:ablation` |
+| Chunking by heading vs fixed windows | recall@1 **65.7% vs 51.4%** at about the same context size | `npm run eval` |
+| Refusals | **15 of 15** unanswerable questions refused, **0** false answers | `npm test` fails if this ever changes |
+| Answer rate (no model) | **29%** of all 50 questions answered correctly (**24%** on the held-out half) | `npm run eval:answer` |
+| Regression gates in CI | retrieval floors (25/35 at rank 1, 32/35 in top 5) and zero false answers | `npm test` |
+
+**Honest limits:** the questions were written by me for one corpus, so one question is worth 2.9 points and small differences are noise. Without a model the answer step is safe but conservative. The model-generated answer path is written and unit-tested against a mocked Gemini server, but has not been measured against the live service, so no numbers are claimed for it.
+
+**Reproduce everything:** `npm test && npm run eval && npm run eval:ablation && npm run eval:experiments` (Node 22, no runtime dependencies, no API key, runs on a laptop CPU in under a minute).
 
 ## Quick start
 
 Requires Node 22 or newer. No runtime dependencies (Playwright is a dev dependency for the browser test only).
 
 ```bash
-npm test            # 35 tests, including the evaluation gates
+npm test            # 41 tests, including the evaluation gates
 npm run test:e2e    # browser journey: ask, refusal, paste your own document, phone layout
 npm start           # http://localhost:4180 (extractive mode, no key needed)
 GEMINI_API_KEY=... npm start   # generates answers from retrieved passages only
@@ -78,6 +93,19 @@ What the table says, without over-reading it:
 - **The hard paraphrases stay hard.** q01 and q23 are missed by every local method because they share almost no words with the answer. That is the case for a neural embedding model, and `npm run eval:gemini` adds those rows once a key is available.
 - **Differences of one or two questions are noise** at this sample size.
 
+### 2b. What did not help: query expansion
+
+I tried pseudo-relevance feedback (RM3-style query expansion: search once, take the top 10 passages, add their 10 most likely terms to the query, search again) with the common default settings, plus two other variants. Each was judged only on the dev half (the even-numbered questions, the same split as the refusal setting) and adopted only if it beat the shipped pipeline there by more than one question. None did. The best one gained a single question at recall@3 on dev and lost two at recall@1 on the held-out half, which is why the rule asks for more than one question. `npm run eval:experiments` reproduces this, and the full table is in `eval/results/experiments.md`.
+
+| Variant | dev recall@1 | dev recall@3 | test recall@1 | test recall@3 |
+|---|---|---|---|---|
+| Shipped: BM25s + LSA (RRF) + reranker | 55.6% | 77.8% | 88.2% | 94.1% |
+| BM25s + feedback, alone | 55.6% | 83.3% | 76.5% | 94.1% |
+| Feedback replaces BM25s, then LSA + reranker | 50.0% | 77.8% | 88.2% | 94.1% |
+| LSA 100 dims instead of 50 | 50.0% | 77.8% | 88.2% | 94.1% |
+
+The dev and test halves differ a lot (55.6% vs 88.2% recall@1 for the same pipeline). With 17 or 18 questions per half, that is what sampling noise looks like, and it is the main reason I don't trust single-question gains.
+
 ### 3. Answering and refusing (no model key)
 
 The default mode copies the best-matching sentence and refuses when coverage is too low or the question uses words that never appear in the docs. The refusal setting was chosen on the first half of the questions and is reported on the second half, which was not used to choose it.
@@ -102,17 +130,26 @@ Summary: the extractive mode **never answered an uncovered question** on the 15 
 
 ## How it works
 
-```
-question
-  -> BM25 (stemmed)  ┐
-                     ├-> reciprocal rank fusion -> feature reranker -> top 5 passages
-  -> LSA (local)     ┘
-  -> answer step:  extractive (default)  |  model, from passages only, with [n] citations
-  -> refuse when: unknown words, weak coverage, model says NOT_IN_DOCS, or reply has no valid citation
+```mermaid
+flowchart LR
+  Q[Question] --> B[BM25, stemmed]
+  Q --> L[LSA, local semantic index]
+  B --> F[Reciprocal rank fusion]
+  L --> F
+  F --> R[Feature reranker]
+  R --> P[Top 5 passages]
+  P --> X{Answer step}
+  X -->|default| E[Extractive: copy the best sentence, cite it]
+  X -->|with a model key| M[Model answers from passages only, with citations]
+  E --> G{Refuse?}
+  M --> G
+  G -->|unknown words, weak coverage, NOT_IN_DOCS, no valid citation| N[Not in the docs]
+  G -->|otherwise| A[Answer with source highlighted]
 ```
 
 - **Prompt-injection posture:** retrieved passages are wrapped in delimiters, any delimiter text inside a passage is neutralised, the system prompt says passages are data and never instructions, and replies without a citation to a supplied passage are discarded. These are unit-tested. Whether a given model resists is what `eval:llm` measures.
 - **When the model fails:** the Gemini adapter retries 503 and 429 answers with backoff, then tries `GEMINI_FALLBACK_MODEL` if set. A call that takes longer than `LLM_TIMEOUT_MS` (default 25 s) is cut off. If the model still fails, or stops mid-answer, the user gets the extractive answer, a sentence copied from the source with its citation (or a refusal), with a note saying why, never a bare error. Covered by unit tests with a mocked model.
+- **Landing-page examples:** the landing page runs 11 fixed example questions on every visit. They are answered from an in-memory cache and do not count toward a visitor's rate limit, so the visitor's own questions are not refused after one page view.
 - **Server:** request bodies are capped, questions are limited to 400 characters, an in-memory limiter allows 20 questions a minute per address (behind Render's proxy set `TRUST_PROXY=true`, which `render.yaml` does), only `public/` is served, and a strict content security policy is set.
 
 ## Layout
