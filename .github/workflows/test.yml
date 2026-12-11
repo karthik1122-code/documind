@@ -12,11 +12,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - run: npm test
-      - name: Retrieval evaluation
-        run: npm run eval
       - run: npm ci
+      - name: Unit tests and evaluation gates (retrieval floors, no false answers)
+        run: npm test
+      - name: Retrieval evaluation report
+        run: npm run eval
       - run: npx playwright install --with-deps chromium
       - name: Browser journey
         run: npm run test:e2e
