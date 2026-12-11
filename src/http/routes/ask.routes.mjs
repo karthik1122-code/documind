@@ -1,16 +1,28 @@
 import { json, readJson, clientIp, limited, securityHeaders } from '../respond.mjs';
 import { UPLOAD, checkFiles, isCollectionId } from '../collections.mjs';
+import { EXAMPLES, exampleEvents } from '../examples.mjs';
 
 const MAX_QUESTION = 400;
 
 // POST /api/ask: streams Server-Sent Events: sources first, then answer pieces, then the final answer.
 export async function askRoutes(req, res, url, { pipeline, collections }) {
   if (req.method !== 'POST' || url.pathname !== '/api/ask') return false;
-  if (limited(clientIp(req))) return json(res, 429, { error: 'rate_limited' });
   const { body, status, error } = await readJson(req, UPLOAD.maxBody);
   if (error) return json(res, status, { error });
   const question = typeof body.question === 'string' ? body.question.trim() : '';
   if (!question || question.length > MAX_QUESTION) return json(res, 400, { error: 'invalid_question' });
+
+  // Landing-page examples on the built-in docs: cached and not counted toward the visitor's limit.
+  if (body.collection === undefined && EXAMPLES.has(question)) {
+    let events;
+    try { events = await exampleEvents(pipeline, question); }
+    catch (err) { console.error(err.message); events = [{ type: 'error', message: 'The model call failed. Showing retrieved passages only.' }]; }
+    res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', connection: 'keep-alive', ...securityHeaders });
+    for (const event of events) res.write(`data: ${JSON.stringify(event)}\n\n`);
+    res.end();
+    return true;
+  }
+  if (limited(clientIp(req))) return json(res, 429, { error: 'rate_limited' });
 
   // Which index to search: the built-in docs, or an uploaded collection.
   let target = pipeline;

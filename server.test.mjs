@@ -143,13 +143,13 @@ test('your documents: an unknown collection id is rebuilt from the files the bro
   assert.equal((await ask({ question: 'x', collection: id.replace(/a/g, 'z'), files: [{ name: 'a.exe', text: 'hi' }] })).status, 404);
 });
 
-test('rate limit: the 4th question in a minute is refused with 429 when the limit is 3', async () => {
+test('rate limit: the 4th typed question in a minute is refused with 429 when the limit is 3 (landing examples are exempt, see examples.test.mjs)', async () => {
   const port = 4197;
   const c = spawn(process.execPath, ['server.mjs'], { env: { ...process.env, PORT: String(port), GEMINI_API_KEY: '', RATE_LIMIT: '3' }, stdio: ['ignore', 'pipe', 'inherit'] });
   try {
     await new Promise((resolve, reject) => { c.stdout.on('data', d => String(d).includes('ready') && resolve()); c.on('error', reject); setTimeout(() => reject(new Error('server did not start')), 8000); });
     const codes = [];
-    for (let i = 0; i < 4; i++) { const r = await fetch(`http://127.0.0.1:${port}/api/ask`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: 'How do I make part of a route path optional?' }) }); codes.push(r.status); await r.text(); }
+    for (let i = 0; i < 4; i++) { const r = await fetch(`http://127.0.0.1:${port}/api/ask`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: 'How do I serve static files?' }) }); codes.push(r.status); await r.text(); }
     assert.deepEqual(codes, [200, 200, 200, 429]);
   } finally { c.kill(); }
 });
