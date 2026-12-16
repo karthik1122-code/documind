@@ -176,3 +176,18 @@ html:has(body.landing),body.landing{height:auto}
 /* Hold the heading and the steps together in the middle of the pane
    instead of pinning them to the top and bottom edges. */
 .lp-pin-l{justify-content:center;gap:clamp(28px,5vh,64px)}
+
+/* ---------------------------------------------------------------------------
+   Skip link, and the <main> it points at. The page had no main landmark at
+   all, so a screen-reader user had nothing to jump to and a keyboard user had
+   to tab the whole nav on every visit.
+   --ink / --on-ink invert together between the light and dark palettes, so the
+   chip stays legible in both without a second rule. The target carries
+   tabindex="-1" because Safari will not move focus to a fragment target by
+   itself.
+--------------------------------------------------------------------------- */
+.skip{position:absolute;left:12px;top:-60px;z-index:200;background:var(--ink);color:var(--on-ink);
+  padding:9px 16px;border-radius:6px;font-weight:600;font-size:14px;text-decoration:none;
+  transition:top .25s ease}
+.skip:focus{top:12px}
+#main:focus{outline:none}
