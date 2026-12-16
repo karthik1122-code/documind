@@ -12,7 +12,7 @@ kbd{font:500 10.5px 'JetBrains Mono',monospace;opacity:.6;border:1px solid curre
 
 /* the marker */
 .hl,mark,.mk{background:linear-gradient(104deg,transparent 0.6%,var(--fill) 2%,var(--fill) 97%,transparent 99%);border-radius:.3em .6em .35em .55em;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.02em .12em}
-.hl{background-size:0% 100%;background-repeat:no-repeat;background-image:linear-gradient(transparent 34%,var(--fill) 34% 94%,transparent 94%);animation:sweep .9s .35s cubic-bezier(.6,.05,.2,1) forwards}
+.hl{background-size:0% 100%;background-repeat:no-repeat;background-image:linear-gradient(transparent 34%,var(--fill) 34% 94%,transparent 94%);animation:sweep 0.8s 0.4s cubic-bezier(.6,.05,.2,1) forwards}
 @keyframes sweep{to{background-size:100% 100%}}
 @media (prefers-reduced-motion:reduce){.hl{animation:none;background-size:100% 100%}}
 
@@ -39,7 +39,7 @@ kbd{font:500 10.5px 'JetBrains Mono',monospace;opacity:.6;border:1px solid curre
 .app.asked .intro{display:none}.app.asked .chips,.app.asked .idx{display:none}
 .app.asked .desk-in{padding-top:26px}
 
-.ask{display:flex;align-items:stretch;border:2px solid var(--rule);border-radius:4px;background:var(--sheet);transition:box-shadow .15s}
+.ask{display:flex;align-items:stretch;border:2px solid var(--rule);border-radius:4px;background:var(--sheet);transition:box-shadow 0.25s}
 .ask:focus-within{box-shadow:5px 5px 0 var(--marker)}
 .ask textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:transparent;font:500 18px/1.4 'Bricolage Grotesque';padding:15px 16px;max-height:150px}
 .ask textarea::placeholder{color:var(--mute);font-weight:400}
@@ -151,10 +151,10 @@ code{font:500 .9em 'JetBrains Mono',monospace}
 @media (max-width:1000px){.how .jump{display:inline}}
 /* Motion: the answer is highlighted the way a person would mark it, then the evidence follows. */
 @media (prefers-reduced-motion:no-preference){
-.ans mark{background-size:0% 100%;background-repeat:no-repeat;animation:mark .7s .05s cubic-bezier(.6,.05,.2,1) forwards}
+.ans mark{background-size:0% 100%;background-repeat:no-repeat;animation:mark 0.8s 0.25s cubic-bezier(.6,.05,.2,1) forwards}
 @keyframes mark{to{background-size:100% 100%}}
-.ans.refused .big{animation:rise .4s ease-out both}.ans .how{animation:rise .4s .35s ease-out both}
-.ev li{animation:rise .35s ease-out both}.ev li:nth-child(2){animation-delay:.05s}.ev li:nth-child(3){animation-delay:.1s}.ev li:nth-child(4){animation-delay:.15s}.ev li:nth-child(5){animation-delay:.2s}
+.ans.refused .big{animation:rise .4s ease-out both}.ans .how{animation:rise .4s 0.4s ease-out both}
+.ev li{animation:rise 0.4s ease-out both}.ev li:nth-child(2){animation-delay:0.25s}.ev li:nth-child(3){animation-delay:0.25s}.ev li:nth-child(4){animation-delay:0.25s}.ev li:nth-child(5){animation-delay:0.25s}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}}
 .rb .ln{animation:fadein .25s ease-out both}@keyframes fadein{from{opacity:0}}
 }
