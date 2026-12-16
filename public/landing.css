@@ -162,3 +162,17 @@ html:has(body.landing),body.landing{height:auto}
 .kin-band{overflow:hidden;white-space:nowrap}
 .kin-band>div{display:flex;width:max-content;will-change:transform}
 @media (prefers-reduced-motion:reduce){.kin-progress{display:none}}
+
+/* --- composition pass --------------------------------------------------
+   Three things read as unfinished at 1440: the hero put the lede on the
+   left and the buttons hard right with a 300px void between them, the
+   pinned column pushed its heading and its step list to opposite ends of a
+   100vh pane, and the page preview printed raw markdown fences. */
+.lp-intro{grid-template-columns:minmax(0,1fr);align-items:start;gap:0}
+.lp-intro .lp-cta{margin-top:30px}
+.lp-intro p{max-width:30em}
+@media (min-width:901px){.lp-hero h1{max-width:9.6em}}
+
+/* Hold the heading and the steps together in the middle of the pane
+   instead of pinning them to the top and bottom edges. */
+.lp-pin-l{justify-content:center;gap:clamp(28px,5vh,64px)}
