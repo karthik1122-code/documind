@@ -165,3 +165,5 @@ code{font:500 .9em 'Instrument Sans',sans-serif}
 .solid{border-radius:99px;min-height:44px}.ask{border-radius:18px;padding:6px;border:1px solid var(--line);box-shadow:0 18px 40px -26px rgba(6,40,26,.4)}.ask .solid{border-radius:14px}
 .hl{background-image:linear-gradient(transparent 12%,var(--fill) 12% 92%,transparent 92%)}.hl,mark,.mk{border-radius:4px}
 .ans .cite{border-radius:99px}.row{border-radius:0}.icon{width:44px;height:44px;border-radius:99px}
+
+.word:has(img){display:inline-flex;align-items:center;gap:9px}
