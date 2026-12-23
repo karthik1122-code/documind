@@ -80,3 +80,21 @@ test('the lab traces a question, compares two methods and lists the failures', a
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+test('the field on the landing page answers, refuses, and shows the same search in the sheets', async () => {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 850 } });
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(BASE);
+  await page.locator('#fq').fill('How do I make part of a route path optional?');
+  await page.locator('#ask button').click();
+  await page.locator('#note mark').getByText(/braces/i).waitFor();
+  assert.deepEqual(await page.locator('#stack b').allInnerTexts(), ['198', '50', '50', '20', '5']);
+  assert.equal(await page.locator('#stack .pick').count(), 4, 'the answer keeps its place on every sheet below the first');
+
+  await page.locator('#fq').fill('How do I protect against CSRF attacks?');
+  await page.locator('#fq').press('Enter');
+  await page.locator('#note').getByText('Not in the docs.').waitFor();
+  assert.equal(await page.locator('#stack .pick').count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+});

@@ -27,9 +27,20 @@
 <main id="main">
 <section class="hero">
   <h1>Answers from your docs,<br><em>marked where they came from</em></h1>
-  <p data-first>DocuMind copies the exact sentence, highlights it on the page, and tells you when the docs don't say.</p>
-  <a class="pill" href="/app" data-first>Ask the Express docs <i aria-hidden="true">→</i></a>
+  <p data-first>DocuMind copies the exact sentence and tells you when the docs don't say. Every stalk below is one real passage. Ask, and watch which ones rise.</p>
+  <form class="ask" id="ask" data-first><label class="sr" for="fq">Ask the Express docs</label><input id="fq" maxlength="400" autocomplete="off" placeholder="Ask the Express docs" required><button class="pill" type="submit">Ask <i aria-hidden="true">→</i></button></form>
+  <div class="tries" id="tries" data-first></div>
+  <div class="field" id="field">
+    <canvas id="stalks" role="img" aria-label="198 stalks, one for each passage in the docs. The tallest match your question best."></canvas>
+    <div class="note" id="note" aria-live="polite" hidden></div>
+  </div>
+</section>
+<div class="under"><p id="tip">At rest, the tallest stalks use the most different words.</p><div class="seg" id="seg" role="group" aria-label="What the height shows"><button type="button" aria-pressed="true">Same words</button><button type="button" aria-pressed="false">Same meaning</button></div></div>
 
+<section class="sec app">
+  <header class="lead"><h2>Read the answer<br><em>and the page together</em></h2><p>The sentence is copied, never rewritten, and highlighted at its line in the source.</p><a class="pill" href="/app">Open the app <i aria-hidden="true">→</i></a></header>
+</section>
+<section class="show">
   <div class="frame" data-frame>
     <div class="pic"><img data-pic src="/harvest.webp" srcset="/harvest-s.webp 1100w, /harvest.webp 2400w" sizes="100vw" width="2400" height="1755" alt="The Harvesters by Pieter Bruegel the Elder: workers cut and gather a golden wheat field." fetchpriority="high"></div>
     <div class="stage" data-win><div class="win" id="demo" aria-label="Live example: the real pipeline answering questions">
@@ -42,6 +53,13 @@
     </div></div>
   </div>
   <ul class="facts" aria-label="What it was measured on"><li><b>16</b> Express 5 pages</li><li><b>198</b> passages</li><li><b>50</b> test questions</li><li><b>8</b> retrieval methods compared</li></ul>
+</section>
+
+<section class="sift" id="sift">
+  <div class="pin">
+    <header><h2>198 passages in.<br><em>One sentence out.</em></h2><p>Each square is a passage, in the same place on every sheet. This is how the last question above was narrowed down.</p><p class="asked" id="asked"></p></header>
+    <div class="stack" id="stack"></div>
+  </div>
 </section>
 
 <section class="sec" id="how">
@@ -85,5 +103,6 @@
   <div class="wordmark" aria-hidden="true">DocuMind</div>
 </footer>
 <script src="/landing.js" type="module"></script>
+<script src="/field.js" type="module"></script>
 </body>
 </html>

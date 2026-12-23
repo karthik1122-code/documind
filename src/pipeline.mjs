@@ -1,6 +1,6 @@
 import { loadCorpus } from './corpus.mjs';
 import { chunkSections } from './chunk.mjs';
-import { buildBm25 } from './bm25.mjs';
+import { buildBm25, tokenize } from './bm25.mjs';
 import { buildLsa } from './lsa.mjs';
 import { rrf } from './hybrid.mjs';
 import { buildReranker } from './rerank.mjs';
@@ -39,6 +39,22 @@ export function createPipeline({ corpusDir, docs: given, llm = null, topK = 5, m
         stages: [['keyword', bm25s], ['lsa', lsa], ['fused', fused], ['reranked', retriever]]
           .map(([id, s]) => ({ id, results: s.search(question, depth).map(view) })),
         answer: { abstained, reason, coverage: +confidence.toFixed(3), unknown: +oov.toFixed(3), text, citations, limits },
+      };
+    },
+    /**
+     * The same question against every passage at once, in document order: both raw scores, and which passages
+     * each cut keeps. Lists hold positions in the passage order. The landing page draws its field from this.
+     */
+    field(question) {
+      const at = new Map(chunks.map((c, i) => [c.id, i])), files = docs.map(d => d.file);
+      const scores = s => { const out = new Array(chunks.length).fill(0); for (const r of s.search(question, chunks.length)) out[at.get(r.chunk.id)] = +r.score.toFixed(3); return out; };
+      const first = (s, k) => s.search(question, k).map(r => at.get(r.chunk.id));
+      const answer = extractive.answer(question, retriever.search(question, topK));
+      return {
+        files, file: chunks.map(c => files.indexOf(c.file)), heading: chunks.map(c => c.heading), words: chunks.map(c => new Set(tokenize(c.text)).size),
+        keyword: scores(bm25s), meaning: scores(lsa),
+        byKeyword: first(bm25s, 50), byMeaning: first(lsa, 50), joined: first(fused, 20), kept: first(retriever, topK),
+        pick: answer.abstained ? null : at.get(answer.citations[0].id),
       };
     },
     /** Yields { type: 'sources' | 'delta' | 'answer', ... } events. */

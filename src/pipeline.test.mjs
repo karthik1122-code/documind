@@ -41,3 +41,14 @@ test('a working model streams deltas and its cited answer', async () => {
   assert.equal(answer.mode, 'gemini:test');
   assert.equal(answer.citations[0].file, 'leave.md');
 });
+
+test('field scores every passage in document order and agrees with the trace', () => {
+  const p = createPipeline({ corpusDir: new URL('../corpus', import.meta.url).pathname });
+  const q = 'How do I make part of a route path optional?', f = p.field(q), t = p.trace(q);
+  for (const key of ['file', 'heading', 'words', 'keyword', 'meaning']) assert.equal(f[key].length, p.chunkCount, key);
+  assert.deepEqual([f.byKeyword.length <= 50, f.joined.length <= 20, f.kept.length], [true, true, 5]);
+  assert.ok(f.kept.every(i => f.joined.includes(i)), 'the reranker only keeps what the joined list held');
+  assert.equal(f.keyword[f.byKeyword[0]], Math.max(...f.keyword));
+  assert.equal(f.heading[f.pick], t.stages[3].results.find(r => r.id === t.answer.citations[0].id).heading);
+  assert.equal(p.field('How do I bake sourdough bread?').pick, null);
+});

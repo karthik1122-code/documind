@@ -1,4 +1,5 @@
 import { reveal, animate, inView, still } from '/reveal.js';
+import { trace } from '/trace.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== '') n.textContent = text; return n; };
 const wait = ms => new Promise(r => setTimeout(r, still ? 0 : ms));
@@ -13,13 +14,13 @@ async function ask(i) {
   const mine = ++turn, q = ASKS[i][1];
   [...$('asks').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
   const a = $('a'); a.className = 'a arm'; a.replaceChildren(); $('m').textContent = ''; $('sheet').className = 'arm';
-  const t0 = performance.now(), got = fetch(`/api/trace?q=${encodeURIComponent(q)}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => ({ d, ms: Math.round(performance.now() - t0) }));
+  const got = trace(q);
   got.catch(() => {});
   for (let n = 1; n <= q.length; n += 2) { if (mine !== turn) return; $('q').textContent = q.slice(0, n + 1); await wait(24); }
-  let d, ms; try { ({ d, ms } = await got); } catch { if (mine === turn) $('m').textContent = 'The live demo is busy. Open the app to ask your own question.'; return; }
+  let d; try { d = await got; } catch { if (mine === turn) $('m').textContent = 'The live demo is busy. Open the app to ask your own question.'; return; }
   const top = d.stages[3].results, src = d.answer.abstained ? top[0] : top.find(r => r.id === d.answer.citations[0].id) || top[0];
-  if (d.answer.abstained) { a.append('Not in the docs.', el('small', '', `${WHY[d.answer.reason]} The closest page is shown, unmarked.`)); } else a.append(el('mark', '', d.answer.text));
-  $('m').textContent = d.answer.abstained ? `Refused in ${ms} ms` : `Copied, not generated. ${ms} ms`;
+  if (d.answer.abstained) { a.append('Not in the docs.', el('small', '', `${WHY[d.answer.reason]} The closest page is shown, unmarked.`)); } else a.append(el('mark', '', d.answer.text.replace(/`/g, '')));
+  $('m').textContent = d.answer.abstained ? `Refused in ${d.ms} ms` : `Copied, not generated. ${d.ms} ms`;
   $('file').textContent = page(src.file); $('line').textContent = '';
   const doc = await fetch(`/api/doc?file=${encodeURIComponent(src.file)}`).then(r => r.json()).catch(() => null); if (!doc || mine !== turn) return;
   const lines = doc.text.split('\n'), first = d.answer.abstained ? '' : d.answer.text.split(/(?<=[.!?])\s+/)[0];
@@ -36,11 +37,11 @@ async function ask(i) {
   requestAnimationFrame(() => requestAnimationFrame(() => { a.classList.add('go'); setTimeout(() => box.classList.add('go'), 350); }));
 }
 ASKS.forEach(([label], i) => { const b = el('button', '', label); b.type = 'button'; b.onclick = () => { touched = true; ask(i); }; $('asks').append(b); });
-(async () => { for (let i = 0; ; i = (i + 1) % ASKS.length) { await ask(i); if (still) return; await wait(6200); if (touched) return; } })();
+inView($('demo'), () => { (async () => { for (let i = 1; ; i = (i + 1) % ASKS.length) { await ask(i); if (still) return; await wait(6200); if (touched) return; } })(); });
 
 /* ---------- card 1: the same passages before and after reranking ---------- */
 (async () => {
-  const d = await fetch(`/api/trace?q=${encodeURIComponent('Does Express come with a database or models layer?')}`).then(r => r.json()).catch(() => null); if (!d) return;
+  const d = await trace('Does Express come with a database or models layer?').catch(() => null); if (!d) return;
   const clean = r => (r.heading || page(r.file)), a = d.stages[1].results.slice(0, 5), b = d.stages[3].results, right = b[0].id;
   if (!a.some(r => r.id === right)) a[4] = b[0];
   const rows = a.map((r, i) => { const n = el('div', r.id === right ? 'hit' : ''); n.append(el('b', '', i + 1), clean(r)); n.style.top = `${10 + i * 50}px`; $('rank').append(n); return { n, to: b.findIndex(x => x.id === r.id) }; });
@@ -59,7 +60,7 @@ if (!still) {
   const qs = board.questions.filter(q => q.ranks); let now = board.methods.length - 1;
   const bars = qs.map((q, i) => { const b = el('button'); b.type = 'button'; b.style.setProperty('--d', `${i * .012}s`); const tell = () => { const r = q.ranks[now]; $('say').textContent = `${q.question} ${r === 1 ? 'Found first.' : r ? `Found at number ${r}.` : 'Not in the first 20.'}`; }; b.onpointerenter = b.onfocus = b.onclick = tell; $('grid').append(b); return b; });
   const draw = () => {
-    qs.forEach((q, i) => { const r = q.ranks[now], b = bars[i]; b.style.setProperty('--h', r === 1 ? '100%' : r && r <= 3 ? '70%' : r && r <= 5 ? '44%' : r ? '20%' : '6%'); b.style.setProperty('--c', r === 1 ? '#f4c542' : r && r <= 3 ? '#b79a4c' : '#5a5341'); b.setAttribute('aria-label', `${q.question} ${r ? `Rank ${r}` : 'Not found'}`); });
+    qs.forEach((q, i) => { const r = q.ranks[now], b = bars[i]; b.style.setProperty('--h', r === 1 ? '100%' : r && r <= 3 ? '70%' : r && r <= 5 ? '44%' : r ? '20%' : '6%'); b.style.setProperty('--c', r === 1 ? '#f4c542' : r && r <= 3 ? '#86b09a' : '#2f6049'); b.setAttribute('aria-label', `${q.question} ${r ? `Rank ${r}` : 'Not found'}`); });
     $('top1').textContent = qs.filter(q => q.ranks[now] === 1).length; $('top3').textContent = qs.filter(q => q.ranks[now] && q.ranks[now] <= 3).length;
     [...$('methods').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === now)));
   };

@@ -28,7 +28,7 @@ The scoreboard is `public/board.json`, written by `npm run eval:board`. A test r
 
 ## The site
 
-Plain HTML, CSS and modules, no build step. `public/reveal.js` holds the page motion, on [Motion](https://motion.dev) (MIT, bundled into `public/motion.js`). With reduced motion nothing moves and everything is visible. The window on the landing page asks the real pipeline through `/api/trace`. The picture is *The Harvesters* by Pieter Bruegel the Elder (1565), a public-domain image from The Met's open collection.
+Plain HTML, CSS and modules, no build step. `public/reveal.js` holds the page motion, on [Motion](https://motion.dev) (MIT, bundled into `public/motion.js`). With reduced motion nothing moves and everything is visible. The field on the landing page has one stalk per passage, and its heights are that passage's real scores from `GET /api/trace?field&q=`; the sheets below it show the same question being narrowed down. The window asks the same pipeline. The picture is *The Harvesters* by Pieter Bruegel the Elder (1565), a public-domain image from The Met's open collection.
 
 ## Ask your own documents
 
