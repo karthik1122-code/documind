@@ -3,7 +3,7 @@ services:
     name: documind
     runtime: node
     plan: free
-    buildCommand: npm test
+    buildCommand: npm ci --omit=dev && npm test
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -17,4 +17,7 @@ services:
         sync: false
       # Optional. Tried when the main model keeps answering 503 or 429.
       - key: GEMINI_FALLBACK_MODEL
+        sync: false
+      # Optional. Postgres address. With it, accounts and saved documents survive a restart.
+      - key: DATABASE_URL
         sync: false

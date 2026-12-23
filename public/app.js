@@ -1,3 +1,5 @@
+import { account, initAccount } from '/account.js';
+
 const $ = id => document.getElementById(id);
 const EXAMPLES = [
   'How do I make part of a route path optional?',
@@ -20,7 +22,7 @@ const sentences = t => t.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolea
 let collection = null, mineTab = false, collFiles = [], corpusFiles = [];
 let collPayload = []; const collTexts = new Map();
 const docCache = new Map();
-const turns = []; let cur = -1; let selSrc = -1;
+let past = []; const turns = []; let cur = -1; let selSrc = -1;
 
 /* ---------- source switch ---------- */
 const setScope = () => {
@@ -41,7 +43,7 @@ $('tab-express').onclick = () => setTab(false); $('tab-mine').onclick = () => se
 const fillPages = () => {
   const files = mineTab ? collFiles : corpusFiles;
   const sel = $('pg'); sel.replaceChildren();
-  const first = document.createElement('option'); first.value = ''; first.textContent = files.length ? `Browse ${files.length} pages` : (mineTab ? 'No documents yet' : 'Loading…'); sel.append(first);
+  const first = document.createElement('option'); first.value = ''; first.textContent = files.length ? `Browse ${files.length} page${files.length === 1 ? '' : 's'}` : (mineTab ? 'No documents yet' : 'Loading…'); sel.append(first);
   for (const f of files) { const o = document.createElement('option'); o.value = f; o.textContent = nice(f); sel.append(o); }
 };
 $('pg').onchange = () => { const f = $('pg').value; if (f) openDoc(f, null); };
@@ -167,9 +169,10 @@ const show = i => {
   renderHist();
 };
 const renderHist = () => {
-  const list = turns.map((t, i) => [t, i]).filter(([, i]) => i !== cur).reverse();
-  $('earlier').hidden = !list.length; const ol = $('hist'); ol.replaceChildren();
+  const list = turns.map((t, i) => [t, i]).filter(([, i]) => i !== cur).reverse(), seen = new Set(turns.map(t => t.q)), old = past.filter(a => !seen.has(a.question) && seen.add(a.question));
+  $('earlier').hidden = !list.length && !old.length; $('histh').textContent = old.length ? 'Earlier' : 'Earlier this session'; $('askedClear').hidden = !past.length; const ol = $('hist'); ol.replaceChildren();
   for (const [t, i] of list) { const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button'; b.textContent = t.q; b.title = t.q; b.onclick = () => { show(i); $('desk').scrollTo({ top: 0, behavior: 'smooth' }); }; li.append(b); ol.append(li); }
+  for (const a of old.slice(0, 12)) { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = a.question; b.title = a.refused ? 'Not in the docs' : a.answer; b.onclick = () => { if (mineTab && a.place === 'Express 5 docs') setTab(false); $('q').value = a.question; $('form').requestSubmit(); }; li.append(b); ol.append(li); }
 };
 
 async function ask(question) {
@@ -194,7 +197,7 @@ async function ask(question) {
         const ev = JSON.parse(line.slice(5));
         if (ev.type === 'sources') { t.sources = ev.sources; if (cur === turns.indexOf(t)) { renderEvidence(t); selectSource(t, 0); } }
         else if (ev.type === 'delta') { streamed += ev.text; if (cur === turns.indexOf(t)) { $('ans').className = 'ans'; $('ans').textContent = streamed; } }
-        else if (ev.type === 'answer') { t.answer = ev; if (cur === turns.indexOf(t)) show(turns.indexOf(t)); }
+        else if (ev.type === 'answer') { t.answer = ev; account.remember({ question, answer: ev.text || '', refused: ev.abstained, place: mineTab ? collFiles.join(', ') : 'Express 5 docs' }); if (cur === turns.indexOf(t)) show(turns.indexOf(t)); }
         else if (ev.type === 'error') { t.error = ev.message; if (cur === turns.indexOf(t)) renderAnswer(t); }
       }
     }
@@ -233,6 +236,7 @@ $('index').onclick = async () => {
     collection = d.id; collFiles = d.docs; collPayload = files; collTexts.clear(); d.docs.forEach((n, i) => collTexts.set(n, files[i].text.replace(/\r\n/g, '\n').replace(/\u0000/g, ''))); $('forget').hidden = false; setScope(); fillPages(); $('q').disabled = false;
     const p = document.createElement('p'); p.className = 'indexed'; p.id = 'indexedNote'; p.textContent = `Indexed ${d.docs.length} document${d.docs.length === 1 ? '' : 's'} as ${d.chunks} passages. They expire in ${d.expiresInMinutes} minutes.`;
     $('indexedNote')?.remove(); $('filelist').before(p); $('live').textContent = p.textContent; $('q').focus();
+    const kept = await account.save(files.map(f => ({ name: f.name, text: f.text }))); if (kept) p.textContent = `Indexed ${d.docs.length} document${d.docs.length === 1 ? '' : 's'} as ${d.chunks} passages. ${kept}`;
   } catch (e) { $('mineErr').textContent = e.message; }
   finally { $('index').textContent = 'Index documents'; renderPicked(); }
 };
@@ -252,6 +256,14 @@ addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/
 
 $('chips').innerHTML = '';
 EXAMPLES.forEach(q => { const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button'; const s = document.createElement('span'); s.textContent = q; b.append(s); b.onclick = () => { $('q').value = q; $('form').requestSubmit(); }; li.append(b); $('chips').append(li); });
+
+initAccount({
+  onAsked: list => { past = list; renderHist(); },
+  onOpen: d => {
+    collection = d.collection; collFiles = d.docs; collPayload = d.files; collTexts.clear(); d.files.forEach(f => collTexts.set(f.name, f.text)); $('forget').hidden = true; setScope(); fillPages(); $('indexedNote')?.remove();
+    const p = document.createElement('p'); p.className = 'indexed'; p.id = 'indexedNote'; p.textContent = `Opened ${d.set.name}, ${d.chunks} passages. Ask away.`; $('filelist').before(p); $('live').textContent = p.textContent; $('q').focus();
+  },
+});
 
 const grow = () => { const q = $('q'); q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 150) + 'px'; };
 $('q').addEventListener('input', grow);

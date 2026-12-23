@@ -9,14 +9,24 @@ Question answering over documentation, built **evaluation-first**: the question 
 
 ## Quick start
 
-Requires Node 22 or newer. No runtime dependencies (Playwright is a dev dependency for the browser test only).
+Requires Node 22 or newer. The search and answers use no dependencies. `pg` is used only when accounts are kept in Postgres.
 
 ```bash
-npm test            # 40 tests, including the evaluation gates
+npm test            # 49 tests, including the evaluation gates; 57 checks with TEST_DATABASE_URL set
 npm run test:e2e    # browser journey: ask, refusal, your own document, the lab, phone layout
 npm start           # http://localhost:4180 (extractive mode, no key needed)
 GEMINI_API_KEY=... npm start   # generates answers from retrieved passages only
 ```
+
+## Accounts
+
+You can ask questions without one. With an account, Footnote keeps your document sets (up to 10) and your last 50 questions, on any device.
+
+- Passwords are salted and hashed with scrypt. A session is a random token in an `HttpOnly` cookie, and only its hash is stored.
+- Five wrong passwords lock that email from that address for 15 minutes. The count is kept in the database, so it holds across serverless instances.
+- Changing your password signs out your other devices. You can export everything as JSON or delete the account and all it holds.
+- Accounts need `DATABASE_URL`. On your own machine they work in memory without it. On Vercel without a database the log-in button is hidden.
+- There is no "forgot password" yet, because that needs an email service.
 
 ## The retrieval lab
 
@@ -34,7 +44,7 @@ Plain HTML, CSS and modules, no build step. `public/reveal.js` holds the page mo
 
 ## Ask your own documents
 
-The **Your documents** tab indexes up to 8 `.md`, `.mdx` or `.txt` files (150 KB in total, at most 300 passages) with the same pipeline, then answers from them with the same citations and refusals. Uploads live in server memory for one hour behind a random 128-bit id, are never written to disk, and can be removed at any time. Do not upload confidential text to a public demo.
+The **Your documents** tab indexes up to 8 `.md`, `.mdx` or `.txt` files (150 KB in total, at most 300 passages) with the same pipeline, then answers from them with the same citations and refusals. Without an account, uploads live in server memory for one hour behind a random 128-bit id, are never written to disk, and can be removed at any time. Do not upload confidential text to a public demo.
 
 Caveat that matters: the refusal thresholds were tuned on the Express docs. On other documents the answerer may refuse too often or too rarely, and I have not measured it. One fix came from testing this tab: everyday question words such as "many" or "get" used to count as unknown terms, so a small document refused plain questions like "How many days of annual leave do employees get?". They are now ignored by the unknown-word check; the Express numbers below are unchanged by this. Tested: indexing, a cited answer, a refusal, expiry and removal, bad file types, empty and oversized uploads.
 
@@ -183,6 +193,7 @@ The live demo runs on Vercel (below). `render.yaml` and a `Dockerfile` are inclu
 | `GEMINI_API_KEY` | no | Turns on model-written answers; without it answers are extractive |
 | `GEMINI_MODEL` / `GEMINI_FALLBACK_MODEL` | no | Main model (default `gemini-3.8-flash`) and the one tried when it is overloaded |
 | `LLM_TIMEOUT_MS` | no | Cut-off for one model answer (default 25000) |
+| `DATABASE_URL` | no | Postgres address. Turns on accounts; the tables are created on first use |
 | `RATE_LIMIT` | no | Questions per minute per address (default 20) |
 | `TRUST_PROXY` | behind a proxy | Read the visitor address from `X-Forwarded-For` |
 

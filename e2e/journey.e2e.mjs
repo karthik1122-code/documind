@@ -14,7 +14,7 @@ test.before(async () => {
     try { if ((await fetch(`${BASE}/api/health`)).ok) break; } catch { /* starting */ }
     await new Promise((r) => setTimeout(r, 250));
   }
-  browser = await chromium.launch();
+  browser = await chromium.launch({ executablePath: process.env.CHROME });
 });
 test.after(async () => { await browser?.close(); server?.kill(); });
 

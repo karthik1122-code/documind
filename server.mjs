@@ -4,6 +4,8 @@ import { createPipeline } from './src/pipeline.mjs';
 import { createGemini } from './src/providers.mjs';
 import { createCollectionStore } from './src/http/collections.mjs';
 import { createHandler } from './src/http/handler.mjs';
+import { createAccounts } from './src/accounts/auth.mjs';
+import { createMemoryStore, createPostgresStore } from './src/accounts/store.mjs';
 
 // Entry point: build the RAG pipeline over corpus/, then serve it. Request logic lives in src/http.
 // Without GEMINI_API_KEY, answers are extractive (a cited sentence copied from the source).
@@ -12,7 +14,12 @@ const llm = process.env.GEMINI_API_KEY ? createGemini() : null;
 const pipeline = createPipeline({ corpusDir: new URL('./corpus', import.meta.url).pathname, llm });
 const collections = createCollectionStore({ llm });
 
-export const handler = createHandler({ pipeline, collections, llm });
+// Accounts need somewhere to live: Postgres when DATABASE_URL is set, memory on your own machine, and none on
+// serverless hosting without a database, where every request can reach a different, empty server.
+const store = process.env.ACCOUNTS === 'off' ? null : process.env.DATABASE_URL ? createPostgresStore({ connectionString: process.env.DATABASE_URL }) : process.env.VERCEL ? null : createMemoryStore();
+const accounts = store && createAccounts({ db: store });
+
+export const handler = createHandler({ pipeline, collections, llm, store, accounts });
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   createServer(handler).listen(port, () => console.log(`Footnote ready at http://localhost:${port} (${pipeline.mode})`));
