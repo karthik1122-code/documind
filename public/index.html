@@ -29,24 +29,26 @@
 <div id="land">
   <nav class="lp-nav" aria-label="Primary"><div class="lp-wrap">
     <a class="word" href="/" aria-label="DocuMind home">Docu<span class="mk">Mind</span></a>
-    <div class="lp-links"><a href="#how">How it works</a><a href="#evidence">Measurements</a><a href="#errata">Errata</a></div>
+    <div class="lp-links"><a href="#how">How it works</a><a href="#evidence">Measurements</a><a href="#errata">Limits</a><a href="/lab">Retrieval lab</a></div>
     <span class="lp-sp"></span>
     <button class="icon" id="lpTheme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3 5.5 5.5 0 1 0 13 9.5z"/></svg></button>
     <a class="lp-btn sm" href="/app">Open the app</a>
   </div></nav>
 
   <main id="main" tabindex="-1">
-  <header class="lp-hero"><div class="lp-wrap">
-    <h1>Every answer, <span class="hl">marked at the source.</span></h1>
-    <div class="lp-intro">
-      <div><p>Ask the Express 5 documentation a question. DocuMind answers with the exact sentence, highlights it on the original page, and says "not in the docs" when it can't.</p><p class="lp-fine">No account and no API key. Uploaded files are never written to disk.</p></div>
-      <div class="lp-cta"><a class="lp-btn lg" href="/app">Try it live</a><a class="lp-btn lg out" href="#evidence">See the measurements</a></div>
+  <header class="lp-hero" id="hero">
+    <picture class="sc sc-back"><source media="(max-width:700px)" srcset="/scene-back-s.webp" width="1080" height="1700"><img src="/scene-back.webp" width="2880" height="1700" alt="" fetchpriority="high"></picture>
+    <div class="lp-wrap">
+      <h1>Every answer, <span class="hl">marked at the source.</span></h1>
+      <p class="lp-sub">Ask the Express 5 docs a question. DocuMind copies the exact sentence, marks it on the page, and refuses when the docs don't say.</p>
+      <div class="lp-cta"><a class="lp-btn lg" href="/app">Ask the docs</a><a class="lp-btn lg out" href="/lab">See how it ranks</a></div>
+      <div class="spec" aria-label="Live example: the real pipeline answering two questions">
+        <div class="sp-l"><p class="sp-q" id="dq"></p><div class="sp-a" id="da"></div><p class="sp-m" id="dm"></p></div>
+        <div class="sp-r"><div class="sp-h"><span id="dh">guide / routing</span><span id="dl"></span></div><div class="sp-sheet" id="ds"></div></div>
+      </div>
     </div>
-    <div class="spec" aria-label="Live example: the real pipeline answering two questions">
-      <div class="sp-l"><p class="sp-q" id="dq"></p><div class="sp-a" id="da"></div><p class="sp-m" id="dm"></p></div>
-      <div class="sp-r"><div class="sp-h"><span id="dh">guide / routing</span><span id="dl"></span></div><div class="sp-sheet" id="ds"></div></div>
-    </div>
-  </div></header>
+    <picture class="sc sc-front" aria-hidden="true"><source media="(max-width:700px)" srcset="/scene-front-s.webp" width="1080" height="680"><img src="/scene-front.webp" width="2880" height="680" alt=""></picture>
+  </header>
 
   <div class="lp-mq" aria-label="Example questions and what DocuMind did with them"><div class="lp-mq-t" id="mq"></div></div>
 
@@ -86,23 +88,24 @@
     <p class="lede" data-fill>Fifty questions written for this corpus: 35 the docs answer, 15 they don't.</p>
     <div class="lp-ev" id="lpEv">
       <div><h3>Right passage ranked first</h3><p class="s">retrieval recall@1 · 35 answerable questions</p>
-        <div class="lp-row"><span>Semantic vectors</span><div class="tr"><div class="fl" data-w="40"></div></div><b>40.0%</b></div>
+        <div class="lp-row"><span>Hashed n-grams</span><div class="tr"><div class="fl" data-w="40"></div></div><b>40.0%</b></div>
         <div class="lp-row"><span>LSA only</span><div class="tr"><div class="fl" data-w="54.3"></div></div><b>54.3%</b></div>
         <div class="lp-row"><span>Keyword + semantic</span><div class="tr"><div class="fl" data-w="57.1"></div></div><b>57.1%</b></div>
         <div class="lp-row"><span>Keyword (BM25)</span><div class="tr"><div class="fl" data-w="65.7"></div></div><b>65.7%</b></div>
         <div class="lp-row"><span>Keyword + reranker</span><div class="tr"><div class="fl" data-w="68.6"></div></div><b>68.6%</b></div>
         <div class="lp-row hi"><span>Hybrid + reranker</span><div class="tr"><div class="fl" data-w="71.4"></div></div><b>71.4%</b></div>
+        <a class="lp-more" href="/lab#board">See all 35 questions, method by method</a>
       </div>
       <div><h3>Answering, held-out half</h3><p class="s">extractive mode · settings chosen on the other half</p>
         <div class="lp-st"><b>100%</b><p>of uncovered questions refused. Zero false answers.</p></div>
-        <div class="lp-st"><b class="warn">29%</b><p>of answerable questions answered correctly. Safe and conservative, not smart.</p></div>
+        <div class="lp-st"><b class="warn">29%</b><p>of answerable questions answered correctly, 5 of 17. Safe and conservative, not smart.</p></div>
         <div class="lp-st"><b>Pending</b><p>Model-written answers and prompt-injection results need an API key. No number is claimed until they run.</p></div>
       </div>
     </div>
   </div></section>
 
   <section class="lp-sec" id="errata"><div class="lp-wrap">
-    <h2>Errata: what this does not claim.</h2>
+    <h2>What this does not claim.</h2>
     <p class="lede" data-fill>Read these before trusting any number above.</p>
     <ol class="lp-err">
       <li><span class="d">1</span><span><b>Small benchmark.</b> The questions were written by the author for one corpus. With 35 answerable questions, one question is 2.9 percentage points.</span></li>
@@ -112,16 +115,16 @@
     </ol>
   </div></section>
 
-  <section class="lp-final"><div class="lp-wrap">
-    <h2>Ask it something it <span class="hl">can't</span> answer.</h2>
-    <a class="lp-btn lg" href="/app">Open the app</a>
-  </div></section>
+  <section class="lp-final">
+    <div class="lp-wrap"><h2>Ask it something it <span class="hl">can't</span> answer.</h2><a class="lp-btn lg" href="/app">Try to break it</a></div>
+    <picture class="sc" aria-hidden="true"><source media="(max-width:700px)" srcset="/scene-front-s.webp" width="1080" height="680"><img src="/scene-front.webp" width="2880" height="680" alt="" loading="lazy"></picture>
+  </section>
 
   </main>
 
   <footer class="lp-foot"><div class="lp-wrap">
     <p>Corpus: Express 5 documentation, © The Express Contributors, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. This project is not affiliated with or endorsed by Express.</p>
-    <p>Built by Karthik Uppari.</p>
+    <p>Built by Karthik Uppari. The hills are the 16 Express pages, printed on a landscape. <a href="https://github.com/karthik1122-code/documind">Source code</a></p>
   </div></footer>
 </div>
 

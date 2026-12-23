@@ -105,6 +105,19 @@ const root = document.documentElement; const $ = id => document.getElementById(i
     tick();
   }
 
+  /* The nav is clear over the sky and solid below it. The near hill moves a little faster than the far ones. */
+  {
+    const nav = document.querySelector('.lp-nav'), hero = $('hero'), front = hero.querySelector('.sc-front'), back = hero.querySelector('.sc-back');
+    let queued = false;
+    const place = () => {
+      queued = false; const y = scrollY, h = hero.offsetHeight;
+      nav.classList.toggle('over', y < 24);
+      if (!still && y < h) { front.style.transform = `translateY(${-y * .05}px)`; back.style.transform = `translateY(${y * .07}px)`; }
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(place); } }, { passive: true });
+    place();
+  }
+
   (async () => {
 
     fetch('/api/health').then(r => r.json()).then(h => { $('nChunks').textContent = h.chunks; $('nDocs').textContent = h.docs; }).catch(() => {});

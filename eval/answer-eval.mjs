@@ -6,7 +6,7 @@ import { buildLsa } from '../src/lsa.mjs';
 import { rrf } from '../src/hybrid.mjs';
 import { buildReranker } from '../src/rerank.mjs';
 import { buildAnswerer, containsEvidence } from '../src/answer.mjs';
-import { tokenize } from '../src/bm25.mjs';
+import { isCorrect } from './grade.mjs';
 
 const docs = loadCorpus(new URL('../corpus', import.meta.url).pathname);
 const questions = JSON.parse(readFileSync(new URL('./questions.json', import.meta.url), 'utf8'));
@@ -14,12 +14,8 @@ const chunks = chunkSections(docs, { maxChars: 800 });
 const retriever = buildReranker(rrf([buildBm25(chunks, { stemming: true }), buildLsa(chunks, { dim: 50 })]), chunks);
 const answerer = buildAnswerer(chunks);
 
-const f1 = (a, b) => { const A = tokenize(a, { stemming: true }), B = tokenize(b, { stemming: true }); if (!A.length || !B.length) return 0; const bag = new Map(); for (const t of B) bag.set(t, (bag.get(t) || 0) + 1); let hit = 0; for (const t of A) if (bag.get(t) > 0) { hit += 1; bag.set(t, bag.get(t) - 1); } if (!hit) return 0; const p = hit / A.length, r = hit / B.length; return 2 * p * r / (p + r); };
-
 // Dev / test split by position so the threshold is chosen on one half and reported on the other.
 const items = questions.map((q, i) => ({ q, split: i % 2 === 0 ? 'dev' : 'test', results: retriever.search(q.question, 5) }));
-
-const isCorrect = (a, q) => containsEvidence(a.text, q.evidence) || f1(a.text, q.answer) >= 0.4;
 
 function evaluate(cov, oov, subset) {
   answerer.setThreshold(cov, oov);

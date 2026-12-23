@@ -52,9 +52,31 @@ test('paste your own document, ask a plain question, then remove it', async () =
 
 test('the app fits a phone screen', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  for (const path of ['/', '/app']) {
+  for (const path of ['/', '/app', '/lab']) {
     await page.goto(BASE + path);
     assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1, `${path} scrolls sideways`);
   }
+  await page.close();
+});
+
+test('the lab traces a question, compares two methods and lists the failures', async () => {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 850 } });
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${BASE}/lab`);
+  await page.locator('.race .p.hit').first().waitFor();
+  assert.ok(await page.locator('.race path.hit').count() >= 2, 'the right passage is joined across stages');
+
+  await page.getByRole('button', { name: /CSRF/ }).first().click();
+  await page.getByText('Refuses: not in the docs.').waitFor();
+
+  await page.locator('#ma').selectOption({ label: 'LSA' });
+  await page.locator('#diff').check();
+  const verdict = await page.locator('#verdict').innerText();
+  const [fixed, broken] = [/(\d+) fixed/, /(\d+) broken/].map((r) => Number(r.exec(verdict)[1]));
+  assert.equal(await page.locator('#tab tbody tr').count(), fixed + broken);
+
+  await page.locator('#missed button').first().click();
+  await page.waitForFunction(() => document.querySelector('#q').value.startsWith('My catch-all'));
+  assert.deepEqual(errors, []);
   await page.close();
 });

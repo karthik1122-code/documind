@@ -1,35 +1,14 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { loadCorpus } from '../src/corpus.mjs';
 import { chunkSections } from '../src/chunk.mjs';
-import { buildBm25 } from '../src/bm25.mjs';
-import { buildLsa } from '../src/lsa.mjs';
-import { buildHashIndex } from '../src/hashvec.mjs';
-import { rrf } from '../src/hybrid.mjs';
-import { buildReranker } from '../src/rerank.mjs';
+import { buildMethods } from '../src/methods.mjs';
 import { scoreRetriever } from '../src/metrics.mjs';
 
 const docs = loadCorpus(new URL('../corpus', import.meta.url).pathname);
 const questions = JSON.parse(readFileSync(new URL('./questions.json', import.meta.url), 'utf8'));
 const pct = x => (x * 100).toFixed(1) + '%';
 
-export function methods(chunks, { lsaDim = 50 } = {}) {
-  const bm25 = buildBm25(chunks);
-  const bm25s = buildBm25(chunks, { stemming: true });
-  const hash = buildHashIndex(chunks);
-  const lsa = buildLsa(chunks, { dim: lsaDim });
-  const hybrid2 = rrf([bm25s, lsa]);
-  const hybrid3 = rrf([bm25s, lsa, hash]);
-  return [
-    ['BM25', bm25],
-    ['BM25 + stemming', bm25s],
-    ['Hashed n-gram vectors', hash],
-    [`LSA (${lsa.dim} dims)`, lsa],
-    ['Hybrid: BM25s + LSA (RRF)', hybrid2],
-    ['Hybrid: BM25s + LSA + hash (RRF)', hybrid3],
-    ['BM25s + reranker', buildReranker(bm25s, chunks)],
-    ['Hybrid BM25s + LSA + reranker', buildReranker(hybrid2, chunks)],
-  ];
-}
+export const methods = (chunks, opts) => buildMethods(chunks, opts).map(m => [m.name, m.searcher]);
 
 function table(title, chunks, opts) {
   const rows = methods(chunks, opts).map(([name, searcher]) => ({ name, ...scoreRetriever(searcher.search.bind(searcher), questions) }));

@@ -12,9 +12,13 @@ export function createPipeline({ corpusDir, docs: given, llm = null, topK = 5, m
   const chunks = chunkSections(docs, { maxChars: 800 });
   if (!chunks.length) throw Object.assign(new Error('no readable text in these documents'), { code: 'empty' });
   if (chunks.length > maxChunks) throw Object.assign(new Error(`these documents split into ${chunks.length} passages; the limit is ${maxChunks}`), { code: 'too_many_chunks' });
-  const retriever = buildReranker(rrf([buildBm25(chunks, { stemming: true }), buildLsa(chunks, { dim: 50 })]), chunks);
+  // The stages in order, kept by name so trace() can show what each one ranked.
+  const bm25s = buildBm25(chunks, { stemming: true }), lsa = buildLsa(chunks, { dim: 50 });
+  const fused = rrf([bm25s, lsa]);
+  const retriever = buildReranker(fused, chunks);
   // Settings chosen on the dev half of the evaluation set (see eval/results/answer-eval.md).
-  const extractive = buildAnswerer(chunks, { threshold: 0.5, oovMax: 0.15 });
+  const limits = { threshold: 0.5, oovMax: 0.15 };
+  const extractive = buildAnswerer(chunks, limits);
 
   const view = r => ({ id: r.chunk.id, file: r.chunk.file, heading: r.chunk.heading, text: r.chunk.text, score: +r.score.toFixed(3) });
 
@@ -26,6 +30,17 @@ export function createPipeline({ corpusDir, docs: given, llm = null, topK = 5, m
     /** Full text of one indexed document, for the source reader. Null when the file is not in this pipeline. */
     doc: file => { const d = docs.find(x => x.file === file); return d ? { file: d.file, text: d.text } : null; },
     retrieve: question => retriever.search(question, topK),
+    /** What every stage ranked for one question, and why the answer step answered or refused. No model is called. */
+    trace(question, depth = 8) {
+      const results = retriever.search(question, topK);
+      const { abstained, reason = null, confidence, oov, text, citations } = extractive.answer(question, results);
+      return {
+        question,
+        stages: [['keyword', bm25s], ['lsa', lsa], ['fused', fused], ['reranked', retriever]]
+          .map(([id, s]) => ({ id, results: s.search(question, depth).map(view) })),
+        answer: { abstained, reason, coverage: +confidence.toFixed(3), unknown: +oov.toFixed(3), text, citations, limits },
+      };
+    },
     /** Yields { type: 'sources' | 'delta' | 'answer', ... } events. */
     async *ask(question) {
       const results = retriever.search(question, topK);

@@ -10,11 +10,21 @@ Question answering over documentation, built **evaluation-first**: the question 
 Requires Node 22 or newer. No runtime dependencies (Playwright is a dev dependency for the browser test only).
 
 ```bash
-npm test            # 35 tests, including the evaluation gates
-npm run test:e2e    # browser journey: ask, refusal, paste your own document, phone layout
+npm test            # 40 tests, including the evaluation gates
+npm run test:e2e    # browser journey: ask, refusal, your own document, the lab, phone layout
 npm start           # http://localhost:4180 (extractive mode, no key needed)
 GEMINI_API_KEY=... npm start   # generates answers from retrieved passages only
 ```
+
+## The retrieval lab
+
+`/lab` shows the pipeline at work instead of describing it:
+
+- **One question.** Type any question and see what keyword search, the semantic index, fusion and the reranker each ranked, with lines that follow a passage from stage to stage. Below it, why the answer step answered or refused. `GET /api/trace?q=` returns the same data as JSON.
+- **All 35.** The rank of the right passage for every question and all eight methods. Pick two methods to see which questions a change fixes and which it breaks.
+- **Failures.** Every question the shipped pipeline misses or answers wrongly, with the expected answer and what it said.
+
+The scoreboard is `public/board.json`, written by `npm run eval:board`. A test rebuilds it and fails if the published file, the README table and the code disagree.
 
 ## Ask your own documents
 
@@ -86,13 +96,13 @@ The default mode copies the best-matching sentence and refuses when coverage is 
 
 | Min coverage | Max unknown-word share | Answerable answered correctly | Answered wrongly | Unanswerable refused | False answers | Balanced accuracy |
 |---|---|---|---|---|---|---|
-| 0.5 | 0.15 | 24% | 1 | 100% | 0 | 62% |
+| 0.5 | 0.15 | 29% | 2 | 100% | 0 | 65% |
 
 **All 50 questions:**
 
 | Min coverage | Max unknown-word share | Answerable answered correctly | Answered wrongly | Unanswerable refused | False answers | Balanced accuracy |
 |---|---|---|---|---|---|---|
-| 0.5 | 0.15 | 29% | 4 | 100% | 0 | 64% |
+| 0.5 | 0.15 | 31% | 6 | 100% | 0 | 66% |
 
 Summary: the extractive mode **never answered an uncovered question** on the 15 unanswerable questions, but it **answers under a third of the answerable ones correctly**. It is safe and conservative, not smart. Sentence matching cannot bridge paraphrases, which is exactly what a generated answer is for. `npm test` fails if it ever answers an unanswerable question.
 
@@ -126,6 +136,7 @@ src/                          The RAG pipeline, one file per step (each tested o
   lsa.mjs                     Local semantic index (latent semantic analysis)
   hybrid.mjs                  Reciprocal rank fusion of the two searches
   rerank.mjs                  Feature reranker over the top candidates
+  methods.mjs                 The eight compared methods, shared by the ablation and the scoreboard
   answer.mjs                  Prompt, citation check, NOT_IN_DOCS refusal, extractive answer
   providers.mjs               Gemini client: streaming, retries with backoff, fallback model
   hashvec.mjs                 Hashed n-gram baseline (evaluated, not used by the pipeline)
@@ -135,14 +146,14 @@ src/                          The RAG pipeline, one file per step (each tested o
     respond.mjs               json(), body limits, client address, rate limiter
     collections.mjs           Uploaded documents: validation, in-memory index per collection, 1-hour expiry
     routes/
-      ask.routes.mjs          POST /api/ask (server-sent events)
+      ask.routes.mjs          POST /api/ask (server-sent events), GET /api/trace
       collections.routes.mjs  POST /api/collections, DELETE /api/collections/:id
       info.routes.mjs         GET /api/health, GET /api/doc
       static.routes.mjs       Files from public/ only
 api/                          Vercel functions; each re-exports the handler from server.mjs
 corpus/                       The 16 Express 5 pages + licence
 eval/                         Questions, verification, retrieval + answer evaluations, results/
-public/                       Landing page and chat UI
+public/                       Landing page, app and retrieval lab
 e2e/                          Browser tests (Playwright)
 ```
 
