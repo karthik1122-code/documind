@@ -3,6 +3,16 @@ import { UPLOAD, checkFiles, isCollectionId } from '../collections.mjs';
 
 const MAX_QUESTION = 400;
 
+// GET /api/trace?q=: the ranking of every retrieval stage for one question, as JSON. Used by the lab page.
+// With &field, also the score of every passage, for the field on the landing page.
+export async function traceRoutes(req, res, url, { pipeline }) {
+  if (req.method !== 'GET' || url.pathname !== '/api/trace') return false;
+  if (limited(clientIp(req))) return json(res, 429, { error: 'rate_limited' });
+  const question = (url.searchParams.get('q') || '').trim();
+  if (!question || question.length > MAX_QUESTION) return json(res, 400, { error: 'invalid_question' });
+  return json(res, 200, url.searchParams.has('field') ? { ...pipeline.trace(question), field: pipeline.field(question) } : pipeline.trace(question));
+}
+
 // POST /api/ask: streams Server-Sent Events: sources first, then answer pieces, then the final answer.
 export async function askRoutes(req, res, url, { pipeline, collections }) {
   if (req.method !== 'POST' || url.pathname !== '/api/ask') return false;

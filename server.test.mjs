@@ -153,3 +153,19 @@ test('rate limit: the 4th question in a minute is refused with 429 when the limi
     assert.deepEqual(codes, [200, 200, 200, 429]);
   } finally { c.kill(); }
 });
+
+test('trace shows every stage, and its last stage matches what ask retrieves', async () => {
+  const q = 'How do I make part of a route path optional?';
+  const t = await (await fetch(`${base}/api/trace?q=${encodeURIComponent(q)}`)).json();
+  assert.deepEqual(t.stages.map(s => s.id), ['keyword', 'lsa', 'fused', 'reranked']);
+  const { events } = await ask(q);
+  assert.deepEqual(t.stages[3].results.slice(0, 5).map(r => r.id), events[0].sources.map(s => s.id));
+  const answer = events.find(e => e.type === 'answer');
+  assert.equal(t.answer.text, answer.text);
+  assert.ok(t.answer.coverage >= t.answer.limits.threshold);
+});
+
+test('trace refuses an empty or oversized question', async () => {
+  assert.equal((await fetch(`${base}/api/trace?q=`)).status, 400);
+  assert.equal((await fetch(`${base}/api/trace?q=${'a'.repeat(401)}`)).status, 400);
+});

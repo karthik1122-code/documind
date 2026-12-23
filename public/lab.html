@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrieval lab · DocuMind</title>
+<meta name="description" content="Watch one question pass through keyword search, a semantic index, fusion and a reranker. Compare eight methods on 35 questions, including every one that fails.">
+<meta property="og:title" content="DocuMind retrieval lab">
+<meta property="og:description" content="Watch one question pass through each ranking stage, and see every question that fails.">
+<meta property="og:image" content="https://documind-opal-alpha.vercel.app/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/lab.css">
+<link rel="icon" href="/icon.svg">
+</head>
+<body class="lab">
+<a class="skip sr" href="#main">Skip to the lab</a>
+<header class="bar">
+  <a class="word" href="/" aria-label="DocuMind home">DocuMind</a>
+  <nav class="lb-nav" aria-label="Lab"><a href="#trace">One question</a><a href="#board">All 35</a><a href="#fails">Failures</a></nav>
+  <span class="grow"></span>
+  <button class="icon" id="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3 5.5 5.5 0 1 0 13 9.5z"/></svg></button>
+  <a class="solid lb-open" href="/app">Ask the docs</a>
+</header>
+<main id="main" class="lb">
+  <section id="trace" aria-labelledby="h-trace">
+    <h1 id="h-trace">Follow one question to its passage.</h1>
+    <p class="lead">Keyword search and a semantic index each rank the 198 passages. Fusion merges the two lists, and a reranker orders the result. This runs on the server when you press Trace.</p>
+    <form id="form" class="ask" autocomplete="off">
+      <label for="q" class="sr">Question to trace</label>
+      <input id="q" name="q" maxlength="400" required placeholder="Ask about Express 5">
+      <button class="solid" id="go" type="submit">Trace</button>
+    </form>
+    <div class="pre" id="presets" aria-label="Example questions"></div>
+    <p class="status" id="status" role="status"></p>
+    <div class="race" id="race"></div>
+    <div class="decide" id="decide" hidden></div>
+  </section>
+
+  <section id="board" aria-labelledby="h-board">
+    <h2 id="h-board">35 questions, eight methods.</h2>
+    <p class="lead">Each number is where the right passage came in that method's list. Choose two methods to see what changing from one to the other fixes and breaks. Choose a question to trace it above.</p>
+    <div class="cmp"><label>From <select id="ma"></select></label><label>To <select id="mb"></select></label><label class="only"><input type="checkbox" id="diff"> Only rows that change</label></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="tw" id="tw" tabindex="0" role="region" aria-label="Scoreboard"><table id="tab"></table></div>
+    <p class="key"><span><i class="c r1">1</i> first</span><span><i class="c r3">3</i> top three</span><span><i class="c r5">5</i> top five</span><span><i class="c lo">8</i> below five</span><span><i class="c no">–</i> not in the first 20</span></p>
+  </section>
+
+  <section id="fails" aria-labelledby="h-fails">
+    <h2 id="h-fails">What still goes wrong.</h2>
+    <p class="lead" id="failLead"></p>
+    <h3>The passage is not in the top three</h3>
+    <ul class="fl" id="missed"></ul>
+    <h3>The answer does not match</h3>
+    <p class="note">Marked wrong when the copied sentence lacks the expected phrase and overlaps too little with the reference answer. The check is strict: q02 says four arguments, which is right, and it still counts as wrong.</p>
+    <ul class="fl" id="wrong"></ul>
+    <p class="note">The questions were written by the author for one corpus. With 35 of them, one question is 2.9 percentage points, so a gap of one or two is noise. Rebuild this page's data with <code>npm run eval:board</code>.</p>
+  </section>
+</main>
+<footer class="foot"><p>Corpus: Express 5 documentation, © The Express Contributors, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Not affiliated with or endorsed by Express.</p><p>Built by Karthik Uppari. <a href="https://github.com/karthik1122-code/documind">Source code</a></p></footer>
+<script src="/lab.js" type="module"></script>
+</body>
+</html>
