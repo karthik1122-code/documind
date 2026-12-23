@@ -1,4 +1,4 @@
-/* Goldleaf. White page, forest green from the painting's valley. Wheat gold only ever marks an answer. */
+/* Footnote. White page, forest green from the painting's valley. Wheat gold only ever marks an answer. */
 :root{--ink:#0f1f18;--soft:#54665c;--line:#dfe7e2;--gold:#f4c542;--wheat:#fdf3d0;--night:#0a2d1f;--brand:#0f4a32;--serif:"Instrument Serif",Georgia,serif;--sans:"Instrument Sans",system-ui,sans-serif;--r:22px}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}

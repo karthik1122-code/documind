@@ -15,5 +15,5 @@ const collections = createCollectionStore({ llm });
 export const handler = createHandler({ pipeline, collections, llm });
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  createServer(handler).listen(port, () => console.log(`Goldleaf ready at http://localhost:${port} (${pipeline.mode})`));
+  createServer(handler).listen(port, () => console.log(`Footnote ready at http://localhost:${port} (${pipeline.mode})`));
 }

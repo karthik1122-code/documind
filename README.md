@@ -1,4 +1,4 @@
-# <img src="public/icon.svg" width="28" alt=""> Goldleaf
+# <img src="public/icon.svg" width="28" alt=""> Footnote
 
 Formerly DocuMind. The repository and the demo address keep the old name so existing links work.
 

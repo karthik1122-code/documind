@@ -30,7 +30,7 @@ export function splitSentences(text) {
 }
 
 // Everyday question words that say nothing about the topic. A small document set may never contain them,
-// and counting them as unknown made Goldleaf refuse plain questions such as "How many days of leave do I get?".
+// and counting them as unknown made Footnote refuse plain questions such as "How many days of leave do I get?".
 const QUESTION_WORDS = new Set('many much get gets got need needs want wants way ways should could would please tell know possible someone anyone anything something thing things happen happens use used using work works'.split(' '));
 
 export function buildAnswerer(chunks, { threshold = 0.4, oovMax = 0.25, maxSentences = 2 } = {}) {
