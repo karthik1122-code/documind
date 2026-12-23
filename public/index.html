@@ -3,131 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DocuMind: every answer, marked at the source</title>
+<title>DocuMind: answers you can check</title>
+<meta name="description" content="Ask the Express 5 documentation or your own files. DocuMind copies the exact sentence, marks it on the page, and says when the docs do not cover it.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://documind-opal-alpha.vercel.app/">
-<meta property="og:title" content="DocuMind: every answer, marked at the source">
-<meta property="og:description" content="Ask the Express 5 docs or your own files. DocuMind answers with the exact sentence, highlights it on the page, and says when the docs do not cover it.">
+<meta property="og:title" content="DocuMind: answers you can check">
+<meta property="og:description" content="Ask the docs. Get the exact sentence, marked on the page it came from.">
 <meta property="og:image" content="https://documind-opal-alpha.vercel.app/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="DocuMind: every answer, marked at the source">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="DocuMind: every answer, marked at the source">
-<meta name="twitter:description" content="Ask the Express 5 docs or your own files. DocuMind answers with the exact sentence, highlights it on the page, and says when the docs do not cover it.">
-<meta name="twitter:image" content="https://documind-opal-alpha.vercel.app/og.png">
-
-<meta name="description" content="Ask the Express 5 documentation or your own files. DocuMind answers with the exact sentence, highlights it on the original page, and says not in the docs when it can't.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap">
 <link rel="stylesheet" href="/landing.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e0e10'/%3E%3Crect x='5' y='12' width='22' height='9' rx='2' fill='%23ff2e93'/%3E%3C/svg%3E">
 </head>
-<body class="landing">
+<body>
 <a class="skip" href="#main">Skip to the main content</a>
-<div id="land">
-  <nav class="lp-nav" aria-label="Primary"><div class="lp-wrap">
-    <a class="word" href="/" aria-label="DocuMind home">Docu<span class="mk">Mind</span></a>
-    <div class="lp-links"><a href="#how">How it works</a><a href="#evidence">Measurements</a><a href="#errata">Limits</a><a href="/lab">Retrieval lab</a></div>
-    <span class="lp-sp"></span>
-    <button class="icon" id="lpTheme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3 5.5 5.5 0 1 0 13 9.5z"/></svg></button>
-    <a class="lp-btn sm" href="/app">Open the app</a>
-  </div></nav>
+<header class="nav" data-first>
+  <a class="logo" href="/" aria-label="DocuMind home"><img src="/icon.svg" width="26" height="26" alt="">DocuMind</a>
+  <nav aria-label="Primary"><a href="#how">How it works</a><a href="#results">Results</a><a href="/lab">Retrieval lab</a><a href="https://github.com/karthik1122-code/documind">GitHub</a></nav>
+  <a class="pill sm" href="/app">Ask the docs</a>
+</header>
 
-  <main id="main" tabindex="-1">
-  <header class="lp-hero" id="hero">
-    <picture class="sc sc-back"><source media="(max-width:700px)" srcset="/scene-back-s.webp" width="1080" height="1700"><img src="/scene-back.webp" width="2880" height="1700" alt="" fetchpriority="high"></picture>
-    <div class="lp-wrap">
-      <h1>Every answer, <span class="hl">marked at the source.</span></h1>
-      <p class="lp-sub">Ask the Express 5 docs a question. DocuMind copies the exact sentence, marks it on the page, and refuses when the docs don't say.</p>
-      <div class="lp-cta"><a class="lp-btn lg" href="/app">Ask the docs</a><a class="lp-btn lg out" href="/lab">See how it ranks</a></div>
-      <div class="spec" aria-label="Live example: the real pipeline answering two questions">
-        <div class="sp-l"><p class="sp-q" id="dq"></p><div class="sp-a" id="da"></div><p class="sp-m" id="dm"></p></div>
-        <div class="sp-r"><div class="sp-h"><span id="dh">guide / routing</span><span id="dl"></span></div><div class="sp-sheet" id="ds"></div></div>
+<main id="main">
+<section class="hero">
+  <h1>Answers from your docs,<br><em>marked where they came from</em></h1>
+  <p data-first>DocuMind copies the exact sentence, highlights it on the page, and tells you when the docs don't say.</p>
+  <a class="pill" href="/app" data-first>Ask the Express docs <i aria-hidden="true">→</i></a>
+
+  <div class="frame" data-frame>
+    <div class="pic"><img data-pic src="/harvest.webp" srcset="/harvest-s.webp 1100w, /harvest.webp 2400w" sizes="100vw" width="2400" height="1755" alt="The Harvesters by Pieter Bruegel the Elder: workers cut and gather a golden wheat field." fetchpriority="high"></div>
+    <div class="stage" data-win><div class="win" id="demo" aria-label="Live example: the real pipeline answering questions">
+      <div class="bar"><i></i><i></i><i></i><span>documind / express 5</span></div>
+      <div class="cols">
+        <aside><b>Try one</b><div id="asks"></div></aside>
+        <div class="talk"><p class="q" id="q"></p><div class="a" id="a"></div><p class="m" id="m"></p></div>
+        <div class="page"><header><span id="file"></span><span id="line"></span></header><div id="sheet"></div></div>
       </div>
+    </div></div>
+  </div>
+  <ul class="facts" aria-label="What it was measured on"><li><b>16</b> Express 5 pages</li><li><b>198</b> passages</li><li><b>50</b> test questions</li><li><b>8</b> retrieval methods compared</li></ul>
+</section>
+
+<section class="sec" id="how">
+  <header class="head"><h2>Find it. Mark it.<br><em>Or say it isn't there.</em></h2><p>Three steps, and none of them writes new text. With no model key the answer is always a sentence that already exists in the docs.</p></header>
+  <div class="cards" data-group>
+    <article><div class="art" id="c1"><img src="/valley.webp" alt="" loading="lazy" width="1200" height="920"><div class="mini rank" id="rank"></div></div><h3>Two searches vote</h3><p>Keyword search and a local semantic index each rank the passages. A reranker settles the order.</p></article>
+    <article><div class="art" id="c2"><img src="/field.webp" alt="" loading="lazy" width="1200" height="510"><div class="mini mark"><small>guide / routing, line 305</small><p>Optional segments</p><p><mark>Use braces to define optional segments in a route path.</mark> When the segment is not present, the parameter is omitted from req.params.</p></div></div><h3>The sentence is marked</h3><p>You see the words in their place on the original page, so checking takes a glance.</p></article>
+    <article><div class="art" id="c3"><img src="/sheaves.webp" alt="" loading="lazy" width="1200" height="850"><div class="mini no"><small>How do I protect against CSRF attacks?</small><p class="big">Not in the docs</p><div class="cov"><i></i><u></u></div><small id="covt">The best sentence covers 22%. It needs 50%.</small></div></div><h3>Silence beats a guess</h3><p>All 15 questions the docs don't cover were refused. None got an invented answer.</p></article>
+  </div>
+</section>
+
+<section class="band" id="results">
+  <div class="in">
+    <header class="head"><h2>Thirty-five questions,<br><em>eight ways to search</em></h2><p>Each bar is one question the docs can answer. Gold means the right passage came first. Pick a method to see what it finds and what it loses.</p></header>
+    <div class="board"><div class="tabs" id="methods" role="group" aria-label="Retrieval method"></div>
+      <div class="grid" id="grid"></div>
+      <div class="read"><p class="n"><b id="top1">0</b><span>of 35 first</span></p><p class="n"><b id="top3">0</b><span>of 35 in the top three</span></p><p class="say" id="say" aria-live="polite">Point at a bar to read its question.</p></div>
     </div>
-    <picture class="sc sc-front" aria-hidden="true"><source media="(max-width:700px)" srcset="/scene-front-s.webp" width="1080" height="680"><img src="/scene-front.webp" width="2880" height="680" alt=""></picture>
-  </header>
+    <a class="pill light" href="/lab">Open the retrieval lab <i aria-hidden="true">→</i></a>
+  </div>
+</section>
 
-  <div class="lp-mq" aria-label="Example questions and what DocuMind did with them"><div class="lp-mq-t" id="mq"></div></div>
+<section class="sec two">
+  <header class="head"><h2>What it<br><em>doesn't do yet</em></h2></header>
+  <dl data-group>
+    <div><dt>It answers 11 of 35</dt><dd>Without a language model it is cautious: 11 right, 6 wrong, 18 refused. A model would write better answers. That run needs an API key, so there is no number for it here.</dd></div>
+    <div><dt>The test is small</dt><dd>I wrote the questions, for one set of docs. One question is worth 2.9 points, so a gap of one or two means little.</dd></div>
+    <div><dt>Your files may differ</dt><dd>The refusal limits were tuned on Express. On your own documents it may refuse too often or too rarely.</dd></div>
+  </dl>
+</section>
 
-  <section class="lp-story" id="story" aria-label="How one question gets answered"><div class="lp-pin">
-    <div class="lp-pin-l">
-      <div><h2>One question, four checks.</h2></div>
-      <div>
-        <ol class="lp-steps" id="steps">
-          <li class="on"><i>01</i><div><b>Split</b><span>Pages are cut at headings. Each passage keeps its page title and heading.</span></div></li>
-          <li><i>02</i><div><b>Retrieve</b><span>Keyword search and a semantic index vote. A reranker orders the best five.</span></div></li>
-          <li><i>03</i><div><b>Check</b><span>The best sentence must cover enough of the question, or there is no answer.</span></div></li>
-          <li><i>04</i><div><b>Mark</b><span>The sentence is copied, cited, and highlighted on the original page.</span></div></li>
-        </ol>
-        <div class="lp-prog"><i id="prog"></i></div>
-      </div>
-    </div>
-    <div class="lp-pin-r">
-      <div class="lp-pn on" id="pn0"><h4 id="pn0h"></h4><div class="pg-s" id="pn0b"></div></div>
-      <div class="lp-pn" id="pn1"><h4 id="pn1h"></h4><div id="pn1b" class="dc"></div></div>
-      <div class="lp-pn" id="pn2"><h4>Coverage of the question by the best sentence</h4><div class="gg" id="pn2b"></div></div>
-      <div class="lp-pn" id="pn3"><h4 id="pn3h"></h4><div class="lp-big" id="pn3a"></div><div class="pg-s" id="pn3b"></div></div>
-    </div>
-  </div></section>
+<section class="end">
+  <div class="frame short" data-frame><div class="pic"><img data-pic src="/harvest.webp" srcset="/harvest-s.webp 1100w, /harvest.webp 2400w" sizes="100vw" width="2400" height="1755" alt="" loading="lazy"></div>
+    <div class="card"><h2>Bring your own field</h2><p>Drop in up to eight text files and ask. They stay in memory for an hour and are never written to disk.</p><a class="pill" href="/app">Try your documents <i aria-hidden="true">→</i></a></div></div>
+</section>
+</main>
 
-  <section class="lp-sec" id="how"><div class="lp-wrap">
-    <h2>Small enough to read. Measured before it was trusted.</h2>
-    <p class="lede" data-fill>Each stage was kept or dropped because a number said so.</p>
-    <div class="lp-3">
-      <div><h3>Chunk</h3><p>Pages are split at headings. Each passage keeps its page title and heading, so a bare paragraph still has context.</p><div class="big" id="nChunks">198</div><div class="cap">passages from <span id="nDocs">16</span> pages</div></div>
-      <div><h3>Retrieve</h3><p>Keyword search and a local semantic index each vote. A reranker orders the top five.</p><div class="big">71.4%</div><div class="cap">right passage ranked first</div></div>
-      <div><h3>Answer or refuse</h3><p>Only from those passages. Unknown words or weak coverage mean a refusal, not a guess.</p><div class="big">15 / 15</div><div class="cap">uncovered questions refused</div></div>
-    </div>
-  </div></section>
-
-  <section class="lp-sec" id="evidence"><div class="lp-wrap">
-    <h2>The numbers, including the one I'd rather hide.</h2>
-    <p class="lede" data-fill>Fifty questions written for this corpus: 35 the docs answer, 15 they don't.</p>
-    <div class="lp-ev" id="lpEv">
-      <div><h3>Right passage ranked first</h3><p class="s">retrieval recall@1 · 35 answerable questions</p>
-        <div class="lp-row"><span>Hashed n-grams</span><div class="tr"><div class="fl" data-w="40"></div></div><b>40.0%</b></div>
-        <div class="lp-row"><span>LSA only</span><div class="tr"><div class="fl" data-w="54.3"></div></div><b>54.3%</b></div>
-        <div class="lp-row"><span>Keyword + semantic</span><div class="tr"><div class="fl" data-w="57.1"></div></div><b>57.1%</b></div>
-        <div class="lp-row"><span>Keyword (BM25)</span><div class="tr"><div class="fl" data-w="65.7"></div></div><b>65.7%</b></div>
-        <div class="lp-row"><span>Keyword + reranker</span><div class="tr"><div class="fl" data-w="68.6"></div></div><b>68.6%</b></div>
-        <div class="lp-row hi"><span>Hybrid + reranker</span><div class="tr"><div class="fl" data-w="71.4"></div></div><b>71.4%</b></div>
-        <a class="lp-more" href="/lab#board">See all 35 questions, method by method</a>
-      </div>
-      <div><h3>Answering, held-out half</h3><p class="s">extractive mode · settings chosen on the other half</p>
-        <div class="lp-st"><b>100%</b><p>of uncovered questions refused. Zero false answers.</p></div>
-        <div class="lp-st"><b class="warn">29%</b><p>of answerable questions answered correctly, 5 of 17. Safe and conservative, not smart.</p></div>
-        <div class="lp-st"><b>Pending</b><p>Model-written answers and prompt-injection results need an API key. No number is claimed until they run.</p></div>
-      </div>
-    </div>
-  </div></section>
-
-  <section class="lp-sec" id="errata"><div class="lp-wrap">
-    <h2>What this does not claim.</h2>
-    <p class="lede" data-fill>Read these before trusting any number above.</p>
-    <ol class="lp-err">
-      <li><span class="d">1</span><span><b>Small benchmark.</b> The questions were written by the author for one corpus. With 35 answerable questions, one question is 2.9 percentage points.</span></li>
-      <li><span class="d">2</span><span><b>Paraphrases stay hard.</b> Two questions are missed by every local method because they share almost no words with the answer. That is the case for a neural embedding model.</span></li>
-      <li><span class="d">3</span><span><b>Thresholds are tuned on Express.</b> On your own documents the refusals may be stricter or looser than ideal. I haven't measured it.</span></li>
-      <li><span class="d">4</span><span><b>This site is extractive.</b> Until a model key is set on the server, it copies the best sentence. It doesn't write answers, so it can't invent one.</span></li>
-    </ol>
-  </div></section>
-
-  <section class="lp-final">
-    <div class="lp-wrap"><h2>Ask it something it <span class="hl">can't</span> answer.</h2><a class="lp-btn lg" href="/app">Try to break it</a></div>
-    <picture class="sc" aria-hidden="true"><source media="(max-width:700px)" srcset="/scene-front-s.webp" width="1080" height="680"><img src="/scene-front.webp" width="2880" height="680" alt="" loading="lazy"></picture>
-  </section>
-
-  </main>
-
-  <footer class="lp-foot"><div class="lp-wrap">
-    <p>Corpus: Express 5 documentation, © The Express Contributors, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. This project is not affiliated with or endorsed by Express.</p>
-    <p>Built by Karthik Uppari. The hills are the 16 Express pages, printed on a landscape. <a href="https://github.com/karthik1122-code/documind">Source code</a></p>
-  </div></footer>
-</div>
-
+<footer class="foot">
+  <div class="rows"><p>Built by <a href="https://karthikuppari.vercel.app/">Karthik Uppari</a>. <a href="https://github.com/karthik1122-code/documind">Source code</a></p>
+  <p>Docs: Express 5, © The Express Contributors, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Not affiliated with Express. Painting: <i>The Harvesters</i>, Pieter Bruegel the Elder, 1565, The Met, public domain.</p></div>
+  <div class="wordmark" aria-hidden="true">DocuMind</div>
+</footer>
 <script src="/landing.js" type="module"></script>
 </body>
 </html>

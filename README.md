@@ -26,6 +26,10 @@ GEMINI_API_KEY=... npm start   # generates answers from retrieved passages only
 
 The scoreboard is `public/board.json`, written by `npm run eval:board`. A test rebuilds it and fails if the published file, the README table and the code disagree.
 
+## The site
+
+Plain HTML, CSS and modules, no build step. `public/reveal.js` holds the page motion, on [Motion](https://motion.dev) (MIT, bundled into `public/motion.js`). With reduced motion nothing moves and everything is visible. The window on the landing page asks the real pipeline through `/api/trace`. The picture is *The Harvesters* by Pieter Bruegel the Elder (1565), a public-domain image from The Met's open collection.
+
 ## Ask your own documents
 
 The **Your documents** tab indexes up to 8 `.md`, `.mdx` or `.txt` files (150 KB in total, at most 300 passages) with the same pipeline, then answers from them with the same citations and refusals. Uploads live in server memory for one hour behind a random 128-bit id, are never written to disk, and can be removed at any time. Do not upload confidential text to a public demo.
