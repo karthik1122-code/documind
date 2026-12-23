@@ -101,6 +101,29 @@ if (still) $('stack').classList.add('open'); else {
   spread(0); scroll(p => spread(p), { target: $('sift'), offset: ['start 60%', 'end end'] });
 }
 
+/* ---------- the footer: the same field, grown around the name ---------- */
+(() => {
+  const c = $('crop'), k = c.getContext('2d'); let on = false, going = false, grow = still ? 1 : 0;
+  const paint = t => {
+    const d = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight; if (!w || !data) return;
+    if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } k.setTransform(d, 0, 0, d, 0, 0); k.clearRect(0, 0, w, h); k.lineCap = 'round';
+    const n = data.words.length, m = Math.max(...data.words), big = w > 700, e = big ? 4.4 : 2.4, gold = new Set(data.pick === null ? [] : data.kept);
+    for (const ripe of [false, true]) {
+      const stem = new Path2D(), ear = new Path2D();
+      data.words.forEach((v, i) => {
+        if (gold.has(i) !== ripe) return; const x = (i + .5) / n * w, g = Math.min(1, Math.max(0, grow * 1.8 - i / n * .8)), tall = (ripe ? .62 + .3 * v / m : .1 + .5 * v / m) * h * (1 - (1 - g) ** 3); if (tall < 2) return;
+        const lean = still ? 0 : (Math.sin(t / 1400 + x / 140) * 5 + Math.sin(t / 640 + x / 40) * 1.6) * tall / (h * .6), y = h - tall, tx = x + lean;
+        stem.moveTo(x, h); stem.quadraticCurveTo(x, h - tall * .55, tx, y);
+        for (let j = 0; j < (ripe ? 9 : big ? 6 : 4); j++) { const s = ripe ? e * 1.6 : e, yy = y + j * s * 1.05, xx = tx - lean * (yy - y) / tall * 1.1; if (yy > h) break; ear.moveTo(xx - s * .8, yy - s * .5); ear.lineTo(xx, yy + s); ear.lineTo(xx + s * .8, yy - s * .5); }
+      });
+      k.strokeStyle = ripe ? '#d9a21b' : '#4f8a6e'; k.lineWidth = (ripe ? 2 : 1.2) * (big ? 1 : .7); k.stroke(stem); k.strokeStyle = ripe ? '#f4c542' : '#8fc0a8'; k.lineWidth = (ripe ? 2.6 : 1.2) * (big ? 1 : .6); k.stroke(ear);
+    }
+  };
+  const tick = t => { if (!on || document.hidden) { going = false; return; } if (data) grow = Math.min(1, grow + .009); paint(t); requestAnimationFrame(tick); };
+  const wake = () => { if (still) paint(0); else if (on && !going) { going = true; requestAnimationFrame(tick); } };
+  new IntersectionObserver(([x]) => { on = x.isIntersecting; if (on) wake(); }, { threshold: .15 }).observe(c); document.addEventListener('visibilitychange', wake); if (still) addEventListener('resize', () => paint(0));
+})();
+
 /* ---------- start ---------- */
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && data) run(); }).observe(box);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && seen && data) run(); });
