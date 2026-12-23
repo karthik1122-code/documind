@@ -1,10 +1,10 @@
-# EXPLAIN.md: Sheaf, for the person who built it
+# EXPLAIN.md: Goldleaf, for the person who built it
 
 Read this out loud before every interview. If you cannot explain a section without looking, read the file it names.
 
 ## The 30-second version
 
-Sheaf answers questions about the Express 5 docs and shows which paragraph the answer came from. If the docs do not cover the question, it refuses instead of guessing. I built the evaluation first: 50 hand-written questions with a verified evidence phrase each. Every choice (how to split pages, which search method, when to refuse) was decided by a number from that set, not by taste. The honest result is that a local, no-key version refuses safely but answers under a third of questions correctly, which is why the next step is a language model reading the retrieved passages.
+Goldleaf answers questions about the Express 5 docs and shows which paragraph the answer came from. If the docs do not cover the question, it refuses instead of guessing. I built the evaluation first: 50 hand-written questions with a verified evidence phrase each. Every choice (how to split pages, which search method, when to refuse) was decided by a number from that set, not by taste. The honest result is that a local, no-key version refuses safely but answers under a third of questions correctly, which is why the next step is a language model reading the retrieved passages.
 
 ## The 2-minute version
 

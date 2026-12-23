@@ -145,7 +145,7 @@ function drawBoard() {
 function drawFailures() {
   const qs = board.questions.filter(q => q.ranks), last = board.methods.length - 1, missed = qs.filter(q => !top3(q.ranks[last])), wrong = qs.filter(q => q.outcome === 'wrong');
   const n = o => qs.filter(q => q.outcome === o).length;
-  $('failLead').textContent = `Of 35 answerable questions, Sheaf answers ${n('correct')} correctly, answers ${n('wrong')} wrongly and refuses ${n('refused')}. It refused all ${board.questions.length - qs.length} questions the docs do not cover.`;
+  $('failLead').textContent = `Of 35 answerable questions, Goldleaf answers ${n('correct')} correctly, answers ${n('wrong')} wrongly and refuses ${n('refused')}. It refused all ${board.questions.length - qs.length} questions the docs do not cover.`;
   const row = (q, ...ps) => { const li = el('li'), d = el('div'); ps.forEach(p => d.append(el('p', '', p))); const b = el('button', '', 'Trace it'); b.type = 'button'; b.setAttribute('aria-label', `Trace: ${q.question}`); b.onclick = () => traceQuestion(q.question, { scroll: true }); li.append(el('b', '', q.question), d, b); return li; };
   $('missed').replaceChildren(...missed.map(q => { const best = Math.min(...q.ranks.map(r => r || 99)); return row(q, `Expected: ${q.expected}`, `The right passage shares ${q.shared} of the question's ${q.words} words. ${q.ranks[last] ? `It finishes at number ${q.ranks[last]}.` : 'It is not in the first 20.'} ${best === 99 ? 'No method finds it.' : `The best method puts it at ${best}.`}`); }));
   $('wrong').replaceChildren(...wrong.map(q => row(q, `Expected: ${q.expected}`, `Said: ${q.said.length > 220 ? q.said.slice(0, 217) + '…' : q.said}`)));
