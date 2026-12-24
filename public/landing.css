@@ -65,3 +65,7 @@ mark{color:inherit;background:linear-gradient(var(--gold),var(--gold)) 0 88%/100
 .fine{position:relative;background:#062419;color:#b5c9be;font-size:14px;line-height:1.55;padding:18px clamp(18px,3vw,40px);text-align:center}
 @media (max-width:1000px){.foot .top{grid-template-columns:repeat(2,minmax(0,1fr))}.say2{grid-column:1/-1}.land canvas{height:40%}}
 .art{background:linear-gradient(#d3f5da,#f0fbdc)}#c2{background:linear-gradient(#fff2c4,#fffbe8)}#c3{background:linear-gradient(#dcebe4,#f3f8f5)}
+
+/* Big windows get a bigger page, not wider margins. */
+:root{--z:1}@media(min-width:1600px) and (min-height:820px){:root{--z:1.14}}@media(min-width:1840px) and (min-height:900px){:root{--z:1.24}}@media(min-width:2300px) and (min-height:1150px){:root{--z:1.55}}
+@media(min-width:1600px){.hero>h1,.hero>p,.hero>.ask,.tries,.nav,.under,.sec,.stage,.band .in,.foot .top{zoom:var(--z)}.pin{zoom:var(--z);height:calc((100vh - 70px*var(--z))/var(--z));top:calc(70px)}.stack{--gap:min(12.4vh/var(--z),122px);--w:min(400px,46vh/var(--z))}}

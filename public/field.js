@@ -94,7 +94,7 @@ if (still) $('stack').classList.add('open'); else {
 document.querySelectorAll('canvas.wave').forEach(c => {
   const k = c.getContext('2d'); let on = false, going = false, grow = still ? 1 : 0;
   const paint = t => {
-    const r = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight; if (!w || !data) return; if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); } k.setTransform(r, 0, 0, r, 0, 0); k.clearRect(0, 0, w, h);
+    const r = Math.min((devicePixelRatio || 1) * (c.currentCSSZoom || 1), 2), w = c.clientWidth, h = c.clientHeight; if (!w || !data) return; if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); } k.setTransform(r, 0, 0, r, 0, 0); k.clearRect(0, 0, w, h);
     const n = data.words.length, m = Math.max(...data.words), d = Math.min(230, w * .16), gold = new Set(data.pick === null ? [] : data.kept);
     paper(k, h, data.words.map((v, i) => { const p = Math.min(1, Math.max(0, grow * 1.8 - i / n * .8)); return { x: -d * .7 + i / n * (w + d * .5), h: (.2 + .42 * v / m + .1 * Math.sin(i / 15 + (still ? 0 : t / 2600))) * (h - d * .42) * (1 - (1 - p) ** 3), file: data.file[i], kind: gold.has(i) ? 1 : 0 }; }), { d, files: data.files.length });
   };
