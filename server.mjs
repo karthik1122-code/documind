@@ -6,6 +6,7 @@ import { createCollectionStore } from './src/http/collections.mjs';
 import { createHandler } from './src/http/handler.mjs';
 import { createAccounts } from './src/accounts/auth.mjs';
 import { createMemoryStore, createPostgresStore } from './src/accounts/store.mjs';
+import { closeWell } from './src/http/steady.mjs';
 
 // Entry point: build the RAG pipeline over corpus/, then serve it. Request logic lives in src/http.
 // Without GEMINI_API_KEY, answers are extractive (a cited sentence copied from the source).
@@ -22,5 +23,6 @@ const accounts = store && createAccounts({ db: store });
 export const handler = createHandler({ pipeline, collections, llm, store, accounts });
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  createServer(handler).listen(port, () => console.log(`Footnote ready at http://localhost:${port} (${pipeline.mode})`));
+  const server = createServer(handler); server.requestTimeout = 60_000; server.headersTimeout = 15_000; closeWell(server, () => store?.close?.());
+  server.listen(port, () => console.log(`Footnote ready at http://localhost:${port} (${pipeline.mode})`));
 }

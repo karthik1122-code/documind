@@ -36,7 +36,8 @@ export async function askRoutes(req, res, url, { pipeline, collections }) {
 
   res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', connection: 'keep-alive', ...securityHeaders });
   try {
-    for await (const event of target.ask(question)) res.write(`data: ${JSON.stringify(event)}\n\n`);
+    // Someone who closes the tab stops the answer, and any model call behind it.
+    for await (const event of target.ask(question)) if (res.destroyed) break; else res.write(`data: ${JSON.stringify(event)}\n\n`);
   } catch (err) {
     console.error(err.message);
     res.write(`data: ${JSON.stringify({ type: 'error', message: 'The model call failed. Showing retrieved passages only.' })}\n\n`);

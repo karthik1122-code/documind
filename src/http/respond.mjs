@@ -2,7 +2,7 @@
 
 export const MAX_BODY = 4 * 1024;
 export const securityHeaders = {
-  'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer',
+  'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'strict-transport-security': 'max-age=31536000',
   'content-security-policy': "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'",
 };
 
@@ -27,7 +27,10 @@ export const readBody = (req, max = MAX_BODY) => new Promise((resolve, reject) =
 
 /** Parses a JSON body. Returns { body } or { status, error } ready to send. */
 export async function readJson(req, max) {
-  try { return { body: JSON.parse(await readBody(req, max) || '{}') }; }
+  try {
+    const body = JSON.parse(await readBody(req, max) || '{}');
+    return body && typeof body === 'object' && !Array.isArray(body) ? { body } : { status: 400, error: 'invalid_json' };
+  }
   catch (e) { return e.message === 'too_large' ? { status: e.status || 413, error: 'too_large' } : { status: 400, error: 'invalid_json' }; }
 }
 
