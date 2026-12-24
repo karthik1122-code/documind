@@ -34,6 +34,7 @@
     <span class="grow"></span>
     <span class="modeline" id="modeline" title="How answers are produced">Checking…</span>
     <button class="txtbtn" id="howbtn" type="button">How it works</button>
+    <button class="mebtn" id="me" type="button" hidden>Log in</button>
     <button class="icon" id="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3 5.5 5.5 0 1 0 13 9.5z"/></svg></button>
   </header>
 
@@ -46,6 +47,7 @@
         </div>
 
         <section class="mine" id="panel-mine" hidden aria-label="Add your documents">
+          <div id="saved" class="saved" hidden><h2>Your saved sets</h2><ul id="sets"></ul></div>
           <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose files or drop them here">
             <strong>Drop .md or .txt files</strong><span>or choose files · up to 8 files, 150 KB total</span>
             <input id="files" type="file" accept=".md,.mdx,.txt,text/plain,text/markdown" multiple hidden>
@@ -55,7 +57,7 @@
             <textarea id="pasted" rows="6" maxlength="150000" placeholder="# Title&#10;## A section&#10;Text you want to ask questions about"></textarea>
           </details>
           <ul id="filelist" class="filelist" aria-live="polite"></ul>
-          <p class="privacy">Held in server memory for up to an hour under a private id, and never written to disk. If the server restarts, your browser sends the text again to rebuild the index. Don't upload anything confidential to a public demo.</p>
+          <p class="privacy" id="privacy">Held in server memory for up to an hour under a private id, and never written to disk. If the server restarts, your browser sends the text again to rebuild the index. Don't upload anything confidential to a public demo.</p>
           <p id="mineErr" class="err" role="alert"></p>
           <div class="mineActions"><button id="index" class="solid" type="button" disabled>Index documents</button><button id="forget" class="plain" type="button" hidden>Remove my documents</button></div>
         </section>
@@ -76,8 +78,9 @@
         </article>
 
         <section class="earlier" id="earlier" hidden>
-          <h3>Earlier this session</h3>
+          <h3 id="histh">Earlier this session</h3>
           <ol id="hist"></ol>
+          <button class="linky" id="askedClear" type="button" hidden>Clear my saved questions</button>
         </section>
       </div>
       <footer class="foot">
@@ -113,6 +116,24 @@
   </ol>
   <p>Measured on a 50-question set written for this corpus. The tables and their limits are in the repository's <code>eval/results</code>.</p>
   <button class="solid" id="howclose" type="button">Close</button>
+</dialog>
+<dialog id="acct" aria-labelledby="accth">
+  <button class="shut" id="acctClose" type="button" aria-label="Close">×</button>
+  <h2 id="accth">Welcome back</h2>
+  <p id="acctp"></p>
+  <form id="acct-in" class="fields">
+    <label id="f-name">Name<input id="a-name" autocomplete="name" maxlength="80"></label>
+    <label>Email<input id="a-mail" type="email" autocomplete="email" required></label>
+    <label>Password<input id="a-pass" type="password" minlength="10" maxlength="200" required><small id="a-hint">At least 10 characters</small></label>
+    <button class="solid" id="acctGo" type="submit">Log in</button>
+    <button class="linky" id="acctSwap" type="button">Create an account</button>
+  </form>
+  <div id="acct-me" hidden>
+    <div class="acts"><button class="solid" id="acctOut" type="button">Log out</button><a class="plain" href="/api/account/export" download>Export my data</a></div>
+    <details><summary>Change password</summary><form id="acct-pass" class="fields"><label>Current password<input id="p-now" type="password" autocomplete="current-password" required></label><label>New password<input id="p-new" type="password" autocomplete="new-password" minlength="10" maxlength="200" required></label><button class="solid" type="submit">Change it</button></form></details>
+    <details><summary>Delete my account</summary><form id="acct-del" class="fields"><p>This removes your account, saved sets and questions for good.</p><label>Password<input id="d-pass" type="password" autocomplete="current-password" required></label><button class="solid danger" type="submit">Delete everything</button></form></details>
+  </div>
+  <p class="err" id="acctErr" role="alert"></p>
 </dialog>
 <script src="/app.js" type="module"></script>
 </body>
