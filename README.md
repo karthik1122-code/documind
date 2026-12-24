@@ -26,7 +26,7 @@ You can ask questions without one. With an account, Footnote keeps your document
 - Five wrong passwords lock that email from that address for 15 minutes. The count is kept in the database, so it holds across serverless instances.
 - Changing your password signs out your other devices. You can export everything as JSON or delete the account and all it holds.
 - Accounts need `DATABASE_URL`. On your own machine they work in memory without it. On Vercel without a database the log-in button is hidden.
-- There is no "forgot password" yet, because that needs an email service.
+- Signing up gives you a recovery code. It sets a new password once and is then replaced, and only its hash is stored, so no email service is needed. Accounts made before this can get a code from the account menu.
 
 ## Staying up
 

@@ -30,6 +30,19 @@ for (const [kind, make] of stores) test(`accounts on ${kind}`, async t => {
     const who = ada(), here = await acc.signup(who, `ip-${who.email}`), there = await acc.login(who, 'q'); await assert.rejects(acc.changePassword(here.user.id, { current: 'wrong', next: 'another long one' }, here.token), { code: 'bad_credentials' });
     await acc.changePassword(here.user.id, { current: who.password, next: 'another long one' }, here.token); assert.ok(await acc.userFrom(here.token)); assert.equal(await acc.userFrom(there.token), null);
   });
+  await t.test('a recovery code gets you back in once, and hands over a new one', async () => {
+    const who = ada(), a = await acc.signup(who, `r-${who.email}`), there = await acc.login(who, 'q'); assert.match(a.recovery, /^([A-Z2-9]{5}-){3}[A-Z2-9]{5}$/); const row = await db.userByEmail(who.email); assert.ok(!JSON.stringify(row).includes(a.recovery));
+    await assert.rejects(acc.recover({ email: who.email, code: a.recovery, next: 'short' }, 'z'), { code: 'weak_password' });
+    await assert.rejects(acc.recover({ email: who.email, code: 'AAAAA-AAAAA-AAAAA-AAAAA', next: 'a brand new password' }, 'z'), { code: 'bad_code' });
+    await assert.rejects(acc.recover({ email: ada().email, code: a.recovery, next: 'a brand new password' }, 'z'), { code: 'bad_code' });
+    const typed = ` ${a.recovery.toLowerCase().replaceAll('-', ' ')} `, all = await Promise.allSettled(Array.from({ length: 4 }, (_, i) => acc.recover({ email: who.email, code: typed, next: `a brand new password ${i}` }, `y${i}`))), won = all.filter(r => r.status === 'fulfilled'); assert.equal(won.length, 1, 'one use, even at the same moment');
+    const b = won[0].value; assert.notEqual(b.recovery, a.recovery); assert.equal((await acc.userFrom(b.token)).email, who.email); assert.equal(await acc.userFrom(there.token), null); await assert.rejects(acc.login(who, 'q2'), { code: 'bad_credentials' });
+    await assert.rejects(acc.renewCode(b.user.id, 'wrong'), { code: 'bad_credentials' }); const next = `a brand new password ${all.indexOf(won[0])}`, c = await acc.renewCode(b.user.id, next); await assert.rejects(acc.recover({ email: who.email, code: b.recovery, next }, 'y9'), { code: 'bad_code' }); assert.ok((await acc.recover({ email: who.email, code: c, next }, 'y9')).token);
+  });
+  await t.test('guessing recovery codes locks that email', async () => {
+    const who = ada(), a = await acc.signup(who, `g-${who.email}`); for (let i = 0; i < 5; i++) await assert.rejects(acc.recover({ email: who.email, code: `guess ${i}`, next: 'a brand new password' }, 'w'), { code: 'bad_code' });
+    await assert.rejects(acc.recover({ email: who.email, code: a.recovery, next: 'a brand new password' }, 'w'), { code: 'locked' }); clock += 16 * 60_000; assert.ok((await acc.recover({ email: who.email, code: a.recovery, next: 'a brand new password' }, 'w')).token);
+  });
   await t.test('sets and questions belong to one person, and stop at their limits', async () => {
     const a = await acc.signup(ada(), `1${Math.random()}`), b = await acc.signup(ada(), `2${Math.random()}`), files = [{ name: 'x.md', text: 'hello' }];
     const s = await db.addSet(a.user.id, 'Mine', files); assert.deepEqual((await db.getSet(a.user.id, s.id)).files, files); assert.equal(await db.getSet(b.user.id, s.id), null); await db.dropSet(b.user.id, s.id); assert.ok(await db.getSet(a.user.id, s.id));

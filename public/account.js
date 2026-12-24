@@ -14,12 +14,14 @@ const paint = () => {
     : 'Held in server memory for up to an hour under a private id, and never written to disk. If the server restarts, your browser sends the text again to rebuild the index. Don’t upload anything confidential to a public demo.';
 };
 const form = () => {
-  const signup = mode === 'signup'; $('acct-in').hidden = Boolean(account.user); $('acct-me').hidden = !account.user; $('acctErr').textContent = '';
-  $('accth').textContent = account.user ? account.user.name : signup ? 'Create an account' : 'Welcome back';
-  $('acctp').textContent = account.user ? account.user.email : 'Keep your documents and the questions you’ve asked. Asking works without an account too.';
-  $('f-name').hidden = !signup; $('a-name').required = signup; $('a-pass').autocomplete = signup ? 'new-password' : 'current-password'; $('a-hint').hidden = !signup;
-  $('acctGo').textContent = signup ? 'Create account' : 'Log in'; $('acctSwap').textContent = signup ? 'I already have an account' : 'Create an account';
+  const signup = mode === 'signup', lost = mode === 'recover'; $('acct-code').hidden = true; $('acct-in').hidden = Boolean(account.user); $('acct-me').hidden = !account.user; $('acctErr').textContent = '';
+  $('accth').textContent = account.user ? account.user.name : signup ? 'Create an account' : lost ? 'Get back in' : 'Welcome back';
+  $('acctp').textContent = account.user ? account.user.email : lost ? 'Use the recovery code you were given when you signed up, and choose a new password.' : 'Keep your documents and the questions you’ve asked. Asking works without an account too.';
+  $('f-name').hidden = !signup; $('a-name').required = signup; $('a-pass').autocomplete = signup || lost ? 'new-password' : 'current-password'; $('a-hint').hidden = !signup && !lost; $('f-code').hidden = !lost; $('a-code').required = lost; $('a-word').textContent = lost ? 'New password' : 'Password'; $('acctLost').hidden = signup || lost;
+  $('acctGo').textContent = signup ? 'Create account' : lost ? 'Set password and log in' : 'Log in'; $('acctSwap').textContent = signup ? 'I already have an account' : lost ? 'Back to log in' : 'Create an account';
 };
+/** Shows a recovery code. It can't be shown again, so the dialog waits for the person to say it's saved. */
+const showCode = code => { $('acct-in').hidden = $('acct-me').hidden = true; $('acct-code').hidden = false; $('accth').textContent = 'Your recovery code'; $('acctp').textContent = ''; $('acctErr').textContent = ''; $('codeText').textContent = code; $('codeCopy').textContent = 'Copy the code'; $('codeCopy').focus(); };
 const load = async () => {
   if (!account.user) { hooks.onAsked([]); $('saved').hidden = true; return; }
   const [{ sets }, { asked }] = await Promise.all([send('/api/library'), send('/api/history')]); hooks.onAsked(asked); drawSets(sets);
@@ -43,14 +45,17 @@ export async function initAccount(h) {
   const signedIn = async user => { account.user = user; paint(); form(); await load().catch(() => {}); };
   $('me').onclick = () => { form(); d.showModal(); (account.user ? $('acctOut') : $(mode === 'signup' ? 'a-name' : 'a-mail')).focus(); };
   d.addEventListener('click', e => { if (e.target === d) d.close(); }); $('acctClose').onclick = () => d.close();
-  $('acctSwap').onclick = () => { mode = mode === 'signup' ? 'login' : 'signup'; form(); };
+  $('acctSwap').onclick = () => { mode = mode === 'login' ? 'signup' : 'login'; form(); }; $('acctLost').onclick = () => { mode = 'recover'; form(); $('a-mail').focus(); };
+  $('codeCopy').onclick = async () => { try { await navigator.clipboard.writeText($('codeText').textContent); $('codeCopy').textContent = 'Copied'; } catch { getSelection().selectAllChildren($('codeText')); $('codeCopy').textContent = 'Selected, now copy it'; } };
+  $('codeDone').onclick = () => { $('codeText').textContent = ''; form(); d.close(); };
   $('acct-in').onsubmit = async e => {
     e.preventDefault(); $('acctErr').textContent = ''; $('acctGo').disabled = true;
-    try { const { user } = await send(`/api/account/${mode}`, 'POST', { name: $('a-name').value, email: $('a-mail').value, password: $('a-pass').value }); $('a-pass').value = ''; await signedIn(user); d.close(); }
+    try { const { user, recovery } = await send(`/api/account/${mode}`, 'POST', mode === 'recover' ? { email: $('a-mail').value, code: $('a-code').value, next: $('a-pass').value } : { name: $('a-name').value, email: $('a-mail').value, password: $('a-pass').value }); $('a-pass').value = $('a-code').value = ''; mode = 'login'; await signedIn(user); if (recovery) showCode(recovery); else d.close(); }
     catch (x) { $('acctErr').textContent = x.message; } finally { $('acctGo').disabled = false; }
   };
   $('acctOut').onclick = async () => { await send('/api/account/logout', 'POST', {}).catch(() => {}); await signedIn(null); d.close(); };
   $('acct-pass').onsubmit = async e => { e.preventDefault(); try { await send('/api/account/password', 'POST', { current: $('p-now').value, next: $('p-new').value }); e.target.reset(); $('acctErr').textContent = 'Password changed. Other devices were signed out.'; } catch (x) { $('acctErr').textContent = x.message; } };
+  $('acct-renew').onsubmit = async e => { e.preventDefault(); try { const { recovery } = await send('/api/account/code', 'POST', { password: $('r-pass').value }); e.target.reset(); showCode(recovery); } catch (x) { $('acctErr').textContent = x.message; } };
   $('acct-del').onsubmit = async e => { e.preventDefault(); try { await send('/api/account', 'DELETE', { password: $('d-pass').value }); e.target.reset(); await signedIn(null); d.close(); } catch (x) { $('acctErr').textContent = x.message; } };
   $('askedClear').onclick = async () => { await send('/api/history', 'DELETE', {}).catch(() => {}); hooks.onAsked([]); };
   try { const a = await send('/api/account'); account.on = a.accounts; await signedIn(a.user); } catch { paint(); }

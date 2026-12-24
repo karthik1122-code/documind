@@ -14,6 +14,8 @@ export function createMemoryStore() {
     async userByEmail(email) { for (const x of users.values()) if (x.email === email) return { ...x }; return null; },
     async userById(id) { const x = users.get(id); return x ? { ...x } : null; },
     async setPassword(id, hash) { users.get(id).password_hash = hash; },
+    async setCode(id, hash) { users.get(id).recovery_hash = hash; },
+    async useCode(email, code, password, nextCode) { for (const x of users.values()) if (x.email === email && x.recovery_hash === code) { x.password_hash = password; x.recovery_hash = nextCode; return { ...x }; } return null; },
     async dropUser(id) { users.delete(id); sets.delete(id); asked.delete(id); for (const [k, s] of sessions) if (s.user_id === id) sessions.delete(k); },
     async addSession(s) { sessions.set(s.hash, s); },
     async session(hash) { return sessions.get(hash) ?? null; },
@@ -38,6 +40,7 @@ CREATE TABLE IF NOT EXISTS fn_sessions (hash text PRIMARY KEY, user_id uuid NOT 
 CREATE TABLE IF NOT EXISTS fn_sets (id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES fn_users(id) ON DELETE CASCADE, name text NOT NULL, files jsonb NOT NULL, created timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS fn_asked (id bigserial PRIMARY KEY, user_id uuid NOT NULL REFERENCES fn_users(id) ON DELETE CASCADE, question text NOT NULL, answer text NOT NULL, refused boolean NOT NULL, place text NOT NULL, at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS fn_tries (key text PRIMARY KEY, n integer NOT NULL, since bigint NOT NULL);
+ALTER TABLE fn_users ADD COLUMN IF NOT EXISTS recovery_hash text;
 CREATE INDEX IF NOT EXISTS fn_sets_user ON fn_sets (user_id);
 CREATE INDEX IF NOT EXISTS fn_asked_user ON fn_asked (user_id, id DESC);`;
 
@@ -49,9 +52,12 @@ export function createPostgresStore({ connectionString, pool: given }) {
   const isId = s => /^[0-9a-f-]{36}$/.test(String(s)), row = s => s && { ...s, created: new Date(s.created).toISOString() };
   return {
     kind: 'postgres',
-    async addUser(u) { return (await q('INSERT INTO fn_users (id,name,email,password_hash) VALUES ($1,$2,$3,$4) ON CONFLICT (email) DO NOTHING RETURNING *', [u.id, u.name, u.email, u.password_hash]))[0] ?? null; },
+    async addUser(u) { return (await q('INSERT INTO fn_users (id,name,email,password_hash,recovery_hash) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (email) DO NOTHING RETURNING *', [u.id, u.name, u.email, u.password_hash, u.recovery_hash ?? null]))[0] ?? null; },
     async userByEmail(email) { return (await q('SELECT * FROM fn_users WHERE email=$1', [email]))[0] ?? null; },
     async userById(id) { return (await q('SELECT * FROM fn_users WHERE id=$1', [id]))[0] ?? null; },
+    async setCode(id, hash) { await q('UPDATE fn_users SET recovery_hash=$2 WHERE id=$1', [id, hash]); },
+    /** Checks the code and replaces it in one step, so the same code can't be used twice at the same moment. */
+    async useCode(email, code, password, nextCode) { return (await q('UPDATE fn_users SET password_hash=$3, recovery_hash=$4 WHERE email=$1 AND recovery_hash=$2 RETURNING *', [email, code, password, nextCode]))[0] ?? null; },
     async setPassword(id, hash) { await q('UPDATE fn_users SET password_hash=$2 WHERE id=$1', [id, hash]); },
     async dropUser(id) { await q('DELETE FROM fn_users WHERE id=$1', [id]); },
     async addSession(s, now) { await q('DELETE FROM fn_sessions WHERE expires_at < $1', [now]); await q('DELETE FROM fn_tries WHERE since < $1', [now - 86400_000]); await q('INSERT INTO fn_sessions (hash,user_id,expires_at) VALUES ($1,$2,$3)', [s.hash, s.user_id, s.expires_at]); },

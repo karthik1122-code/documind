@@ -20,11 +20,12 @@ export async function accountRoutes(req, res, url, { accounts, store, collection
     if (req.method !== 'GET' && limited(clientIp(req))) return json(res, 429, { error: 'rate_limited', message: 'That was a lot at once. Wait a few seconds.' });
     let body = {}; if (req.method === 'POST' || req.method === 'DELETE') { const r = await readJson(req, area === 'library' ? UPLOAD.maxBody : undefined); if (r.error) return json(res, r.status, { error: r.error, message: 'That request was too large or not valid.' }); body = r.body ?? {}; }
 
-    if (at === 'POST account' && (part === 'signup' || part === 'login')) { const s = await accounts[part](body, clientIp(req)); setCookie(req, res, s.token, s.maxAge); return json(res, part === 'signup' ? 201 : 200, { user: s.user }); }
+    if (at === 'POST account' && (part === 'signup' || part === 'login' || part === 'recover')) { const s = await accounts[part](body, clientIp(req)); setCookie(req, res, s.token, s.maxAge); return json(res, part === 'signup' ? 201 : 200, { user: s.user, recovery: s.recovery }); }
     if (at === 'POST account' && part === 'logout') { await accounts.logout(tokenOf(req)); setCookie(req, res, '', 0); return json(res, 200, { ok: true }); }
 
     const token = tokenOf(req), user = await accounts.userFrom(token); if (!user) return json(res, 401, { error: 'signed_out', message: 'Log in first.' });
     if (at === 'POST account' && part === 'password') { await accounts.changePassword(user.id, body, token); return json(res, 200, { ok: true }); }
+    if (at === 'POST account' && part === 'code') return json(res, 200, { recovery: await accounts.renewCode(user.id, body.password) });
     if (at === 'DELETE account' && !part) { await accounts.remove(user.id, body.password); setCookie(req, res, '', 0); return json(res, 200, { ok: true }); }
     if (at === 'GET account' && part === 'export') {
       const sets = []; for (const s of await store.listSets(user.id)) sets.push(await store.getSet(user.id, s.id));
