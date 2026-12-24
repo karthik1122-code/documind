@@ -62,3 +62,5 @@
 .lb h1,.lb h2{max-width:15em}.lb .ask{padding:6px}.p{border-radius:0}.col ol{border:1px solid var(--line);border-radius:14px;overflow:hidden}.col li:last-child .p{border-bottom:0}.p.hit{background:var(--fill)}[data-theme=dark] .p.hit b,[data-theme=dark] .p.hit small{color:inherit}
 .gauge{border-radius:99px}.gauge i{border-radius:99px}.decide{border-radius:20px;border-color:var(--line)}.peek{border-left:0;border-radius:0}
 .fl{border-top:1px solid var(--line)}.lb th{border-bottom:1px solid var(--line)}
+
+@media(min-width:1500px){.lb{max-width:min(1760px,94vw)}.lb h1,.lb h2{font-size:clamp(76px,6.2vw,124px)}.lead{font-size:21px}.lb .ask{max-width:1040px}.lb .ask input{font-size:22px;padding:20px 22px}.p{height:64px}.col h4{font-size:20px}}

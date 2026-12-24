@@ -45,6 +45,12 @@ const fillPages = () => {
   const sel = $('pg'); sel.replaceChildren();
   const first = document.createElement('option'); first.value = ''; first.textContent = files.length ? `Browse ${files.length} page${files.length === 1 ? '' : 's'}` : (mineTab ? 'No documents yet' : 'Loading…'); sel.append(first);
   for (const f of files) { const o = document.createElement('option'); o.value = f; o.textContent = nice(f); sel.append(o); }
+  /* The empty reader is the index: every page, one click from open. */
+  emptyR.querySelector('.toc')?.remove();
+  if (!files.length) return;
+  const toc = document.createElement('ol'); toc.className = 'toc';
+  files.forEach((f, i) => { const li = document.createElement('li'), b = document.createElement('button'), t = document.createElement('span'), w = document.createElement('small'), parts = nice(f).split(' / '); li.style.setProperty('--i', i); b.type = 'button'; const last = parts.pop(), words = last.replace(/-/g, ' '); t.textContent = mineTab ? last : words[0].toUpperCase() + words.slice(1); w.textContent = parts.join(' / '); b.append(t, w); b.onclick = () => openDoc(f, null); li.append(b); toc.append(li); });
+  emptyR.append(toc);
 };
 $('pg').onchange = () => { const f = $('pg').value; if (f) openDoc(f, null); };
 const getDoc = async file => {

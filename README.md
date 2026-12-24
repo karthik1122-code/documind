@@ -12,7 +12,7 @@ Question answering over documentation, built **evaluation-first**: the question 
 Requires Node 22 or newer. The search and answers use no dependencies. `pg` is used only when accounts are kept in Postgres.
 
 ```bash
-npm test            # 49 tests, including the evaluation gates; 57 checks with TEST_DATABASE_URL set
+npm test            # 56 tests, including the evaluation gates; 67 with TEST_DATABASE_URL set
 npm run test:e2e    # browser journey: ask, refusal, your own document, the lab, phone layout
 npm start           # http://localhost:4180 (extractive mode, no key needed)
 GEMINI_API_KEY=... npm start   # generates answers from retrieved passages only
