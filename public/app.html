@@ -124,13 +124,17 @@
   <form id="acct-in" class="fields">
     <label id="f-name">Name<input id="a-name" autocomplete="name" maxlength="80"></label>
     <label>Email<input id="a-mail" type="email" autocomplete="email" required></label>
-    <label>Password<input id="a-pass" type="password" minlength="10" maxlength="200" required><small id="a-hint">At least 10 characters</small></label>
+    <label id="f-code" hidden>Recovery code<input id="a-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"></label>
+    <label><span id="a-word">Password</span><input id="a-pass" type="password" minlength="10" maxlength="200" required><small id="a-hint">At least 10 characters</small></label>
     <button class="solid" id="acctGo" type="submit">Log in</button>
     <button class="linky" id="acctSwap" type="button">Create an account</button>
+    <button class="linky" id="acctLost" type="button">Forgot your password?</button>
   </form>
+  <div id="acct-code" hidden><p>Write this down or save it in your password manager. If you ever forget your password, it’s the only way back into your account, and it’s shown once.</p><output id="codeText"></output><div class="acts"><button class="solid" id="codeCopy" type="button">Copy the code</button><button class="plain" id="codeDone" type="button">I’ve saved it</button></div></div>
   <div id="acct-me" hidden>
     <div class="acts"><button class="solid" id="acctOut" type="button">Log out</button><a class="plain" href="/api/account/export" download>Export my data</a></div>
     <details><summary>Change password</summary><form id="acct-pass" class="fields"><label>Current password<input id="p-now" type="password" autocomplete="current-password" required></label><label>New password<input id="p-new" type="password" autocomplete="new-password" minlength="10" maxlength="200" required></label><button class="solid" type="submit">Change it</button></form></details>
+    <details><summary>New recovery code</summary><form id="acct-renew" class="fields"><p>Your old code stops working.</p><label>Password<input id="r-pass" type="password" autocomplete="current-password" required></label><button class="solid" type="submit">Give me a new code</button></form></details>
     <details><summary>Delete my account</summary><form id="acct-del" class="fields"><p>This removes your account, saved sets and questions for good.</p><label>Password<input id="d-pass" type="password" autocomplete="current-password" required></label><button class="solid danger" type="submit">Delete everything</button></form></details>
   </div>
   <p class="err" id="acctErr" role="alert"></p>

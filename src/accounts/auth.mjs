@@ -21,6 +21,11 @@ export async function verifyPassword(password, stored) {
   return timingSafeEqual(got, want);
 }
 
+const LETTERS = 'ABCDEFGHJKMNPQRSTVWXYZ23456789';
+/** Twenty letters and digits that can't be mistaken for each other: about 98 bits, so it can't be guessed. */
+const newCode = () => { let s = ''; while (s.length < 20) for (const b of randomBytes(32)) if (b < 240 && s.length < 20) s += LETTERS[b % 30]; return s.match(/.{5}/g).join('-'); };
+const codeHash = c => sha(`recovery|${String(c ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')}`);
+
 /**
  * Accounts and sessions. A session is a random 32-byte token; only its SHA-256 is stored, so a leaked database
  * holds no usable session. Wrong passwords and sign-ups are counted in the store, so the limits hold across servers.
@@ -39,9 +44,9 @@ export function createAccounts({ db, now = () => Date.now(), sessionDays = 30, m
       if (!EMAIL.test(e)) throw new AccountError(400, 'invalid_email', 'Enter a valid email address.');
       goodPassword(password);
       if (await db.bump(`signup|${ip}`, now(), 3600_000) > signupsPerHour) throw new AccountError(429, 'signup_limited', 'Too many sign-ups from this address. Try again in an hour.');
-      const user = await db.addUser({ id: randomUUID(), name: n, email: e, password_hash: await hashPassword(password) });
+      const recovery = newCode(), user = await db.addUser({ id: randomUUID(), name: n, email: e, password_hash: await hashPassword(password), recovery_hash: codeHash(recovery) });
       if (!user) throw new AccountError(409, 'email_taken', 'That email already has an account. Log in instead.');
-      return open(user);
+      return { ...await open(user), recovery };
     },
     async login({ email, password }, ip) {
       const e = String(email ?? '').trim().toLowerCase(), key = `login|${e}|${ip}`, anywhere = `login|${e}`, window = lockMinutes * 60_000;
@@ -66,6 +71,22 @@ export function createAccounts({ db, now = () => Date.now(), sessionDays = 30, m
       if (!user || !await verifyPassword(current, user.password_hash)) throw new AccountError(401, 'bad_credentials', 'Your current password is wrong.');
       await db.setPassword(id, await hashPassword(goodPassword(next)));
       await db.dropSessions(id, sha(token));
+    },
+    /** The way back in without the password. The code works once: using it sets the password, signs out every device and gives a new code. */
+    async recover({ email, code, next }, ip) {
+      const e = String(email ?? '').trim().toLowerCase(), key = `login|${e}|${ip}`, anywhere = `login|${e}`, window = lockMinutes * 60_000;
+      if (await db.count(key, now(), window) >= maxFailures || await db.count(anywhere, now(), window) >= maxFailures * 10) throw new AccountError(429, 'locked', `Too many wrong tries. Wait ${lockMinutes} minutes, then try again.`);
+      goodPassword(next);
+      const recovery = newCode(), user = await db.useCode(e, codeHash(code), await hashPassword(next), codeHash(recovery));
+      if (!user) { await db.bump(key, now(), window); await db.bump(anywhere, now(), window); throw new AccountError(401, 'bad_code', 'That email and recovery code don’t match.'); }
+      await db.dropSessions(user.id, ''); await db.clear(key); await db.clear(anywhere);
+      return { ...await open(user), recovery };
+    },
+    /** A fresh code, for an older account or a lost one. The last code stops working. */
+    async renewCode(id, password) {
+      const user = await db.userById(id);
+      if (!user || !await verifyPassword(password, user.password_hash)) throw new AccountError(401, 'bad_credentials', 'That password is wrong, so your code stays the same.');
+      const recovery = newCode(); await db.setCode(id, codeHash(recovery)); return recovery;
     },
     async remove(id, password) {
       const user = await db.userById(id);
