@@ -44,11 +44,12 @@ export function createAccounts({ db, now = () => Date.now(), sessionDays = 30, m
       return open(user);
     },
     async login({ email, password }, ip) {
-      const e = String(email ?? '').trim().toLowerCase(), key = `login|${e}|${ip}`, window = lockMinutes * 60_000;
-      if (await db.count(key, now(), window) >= maxFailures) throw new AccountError(429, 'locked', `Too many wrong tries. Wait ${lockMinutes} minutes, then try again.`);
+      const e = String(email ?? '').trim().toLowerCase(), key = `login|${e}|${ip}`, anywhere = `login|${e}`, window = lockMinutes * 60_000;
+      // A second, higher count for the email from anywhere, because addresses can be faked.
+      if (await db.count(key, now(), window) >= maxFailures || await db.count(anywhere, now(), window) >= maxFailures * 10) throw new AccountError(429, 'locked', `Too many wrong tries. Wait ${lockMinutes} minutes, then try again.`);
       const user = await db.userByEmail(e);
       // An unknown email still costs a full check, so the time taken doesn't reveal who has an account.
-      if (!await verifyPassword(password, user ? user.password_hash : DUMMY) || !user) { await db.bump(key, now(), window); throw new AccountError(401, 'bad_credentials', 'That email and password don’t match.'); }
+      if (!await verifyPassword(password, user ? user.password_hash : DUMMY) || !user) { await db.bump(key, now(), window); await db.bump(anywhere, now(), window); throw new AccountError(401, 'bad_credentials', 'That email and password don’t match.'); }
       await db.clear(key);
       return open(user);
     },

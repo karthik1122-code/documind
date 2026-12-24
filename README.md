@@ -28,6 +28,16 @@ You can ask questions without one. With an account, Footnote keeps your document
 - Accounts need `DATABASE_URL`. On your own machine they work in memory without it. On Vercel without a database the log-in button is hidden.
 - There is no "forgot password" yet, because that needs an email service.
 
+## Staying up
+
+`src/http/steady.mjs` holds these parts, and `steady.test.mjs` beside it checks each one.
+
+- A request to `//` used to stop the whole server, and so did a database restart. Neither can now: odd requests get a normal error, lost connections are replaced, and the answer is `503` with `retry-after` while the database is away.
+- Five wrong passwords from one address lock that pair for 15 minutes, and fifty from anywhere lock the email. The counts live in the database, so they hold across servers.
+- Closing the tab stops the answer, and any model call behind it.
+
+Measured on 24 December 2026 on a busy two-core machine, with Postgres on the same machine and 50 connections for 4 seconds: 210 questions answered a second, 217 ms typical, in extractive mode. A model adds its own time on top.
+
 ## The retrieval lab
 
 `/lab` shows the pipeline at work instead of describing it:

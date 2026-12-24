@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { openPool } from '../http/steady.mjs';
 
 export const LIMITS = { sets: 10, history: 50 };
 const setHead = s => ({ id: s.id, name: s.name, files: s.files.map(f => f.name), created: s.created });
@@ -43,7 +44,7 @@ CREATE INDEX IF NOT EXISTS fn_asked_user ON fn_asked (user_id, id DESC);`;
 /** The same accounts in Postgres. The tables are made on first use, so a new database needs no setup. */
 export function createPostgresStore({ connectionString, pool: given }) {
   let ready;
-  const start = async () => { const pool = given ?? new (await import('pg')).default.Pool({ connectionString, max: 3 }); await pool.query(SCHEMA); return pool; };
+  const start = async () => { const pool = given ?? await openPool(connectionString); await pool.query(SCHEMA); return pool; };
   const q = async (text, values) => { ready ??= start().catch(e => { ready = undefined; throw e; }); return (await (await ready).query(text, values)).rows; };
   const isId = s => /^[0-9a-f-]{36}$/.test(String(s)), row = s => s && { ...s, created: new Date(s.created).toISOString() };
   return {
@@ -53,7 +54,7 @@ export function createPostgresStore({ connectionString, pool: given }) {
     async userById(id) { return (await q('SELECT * FROM fn_users WHERE id=$1', [id]))[0] ?? null; },
     async setPassword(id, hash) { await q('UPDATE fn_users SET password_hash=$2 WHERE id=$1', [id, hash]); },
     async dropUser(id) { await q('DELETE FROM fn_users WHERE id=$1', [id]); },
-    async addSession(s, now) { await q('DELETE FROM fn_sessions WHERE expires_at < $1', [now]); await q('INSERT INTO fn_sessions (hash,user_id,expires_at) VALUES ($1,$2,$3)', [s.hash, s.user_id, s.expires_at]); },
+    async addSession(s, now) { await q('DELETE FROM fn_sessions WHERE expires_at < $1', [now]); await q('DELETE FROM fn_tries WHERE since < $1', [now - 86400_000]); await q('INSERT INTO fn_sessions (hash,user_id,expires_at) VALUES ($1,$2,$3)', [s.hash, s.user_id, s.expires_at]); },
     async session(hash) { const s = (await q('SELECT * FROM fn_sessions WHERE hash=$1', [hash]))[0]; return s ? { ...s, expires_at: Number(s.expires_at) } : null; },
     async dropSession(hash) { await q('DELETE FROM fn_sessions WHERE hash=$1', [hash]); },
     async dropSessions(id, keep) { await q('DELETE FROM fn_sessions WHERE user_id=$1 AND hash<>$2', [id, keep]); },
