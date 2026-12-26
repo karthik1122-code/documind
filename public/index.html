@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&display=swap">
 <link rel="stylesheet" href="/landing.css">
 </head>
 <body>
@@ -26,7 +26,7 @@
 
 <main id="main">
 <section class="hero">
-  <h1>Answers from your docs,<br><em>marked where they came from</em></h1>
+  <h1 data-ty="marker">Answers from your docs,<br><em>marked where they came from</em></h1>
   <p data-first>Footnote copies the exact sentence and tells you when the docs don't say. Every sheet below is one real passage. Ask, and watch which ones rise.</p>
   <form class="ask" id="ask" data-first><label class="sr" for="fq">Ask the Express docs</label><input id="fq" maxlength="400" autocomplete="off" placeholder="Ask the Express docs" required><button class="pill" type="submit">Ask <i aria-hidden="true">→</i></button></form>
   <div class="tries" id="tries" data-first></div>
@@ -38,7 +38,7 @@
 <div class="under"><p id="tip">At rest, the tallest sheets use the most different words.</p><div class="seg" id="seg" role="group" aria-label="What the height shows"><button type="button" aria-pressed="true">Same words</button><button type="button" aria-pressed="false">Same meaning</button></div></div>
 
 <section class="sec app">
-  <header class="lead"><h2>Read the answer<br><em>and the page together</em></h2><p>The sentence is copied, never rewritten, and highlighted at its line in the source.</p><a class="pill" href="/app">Open the app <i aria-hidden="true">→</i></a></header>
+  <header class="lead"><h2 data-ty="leaf">Read the answer<br><em>and the page together</em></h2><p>The sentence is copied, never rewritten, and highlighted at its line in the source.</p><a class="pill" href="/app">Open the app <i aria-hidden="true">→</i></a></header>
 </section>
 <section class="show">
   <div class="frame" data-frame>
@@ -57,13 +57,21 @@
 
 <section class="sift" id="sift">
   <div class="pin">
-    <header><h2>198 passages in.<br><em>One sentence out.</em></h2><p>Each square is a passage, in the same place on every sheet. This is how the last question above was narrowed down.</p><p class="asked" id="asked"></p></header>
+    <header><h2 data-ty="sieve">198 passages in.<br><em>One sentence out.</em></h2><p>Each square is a passage, in the same place on every sheet. This is how the last question above was narrowed down.</p><p class="asked" id="asked"></p></header>
     <div class="stack" id="stack"></div>
   </div>
 </section>
 
+<section class="manual" id="manual" data-at="all" aria-labelledby="mn-h">
+  <div class="mpin">
+    <canvas id="mn" role="img" aria-label="Every line of the manual on one screen. Scrolling zooms in on one sentence: Use braces to define optional segments in a route path."></canvas>
+    <header><h2 id="mn-h" data-ty="small">The whole manual.<br><em>You need one line.</em></h2><p>All <span id="mn-n">3,649</span> lines are here. The yellow ones are where the search looked.</p></header>
+    <p class="cap"><q><mark>Use braces to define optional segments in a route path.</mark></q><b>guide / routing, line 305</b><span>Copied word for word. That's the footnote.</span></p>
+  </div>
+</section>
+
 <section class="sec" id="how">
-  <header class="head"><h2>Find it. Mark it.<br><em>Or say it isn't there.</em></h2><p>Three steps, and none of them writes new text. With no model key the answer is always a sentence that already exists in the docs.</p></header>
+  <header class="head"><h2 data-ty="acts">Find it. Mark it.<br><em>Or say it isn't there.</em></h2><p>Three steps, and none of them writes new text. With no model key the answer is always a sentence that already exists in the docs.</p></header>
   <div class="cards" data-group>
     <article><div class="art" id="c1"><div class="mini rank" id="rank"></div></div><h3>Two searches vote</h3><p>Keyword search and a local semantic index each rank the passages. A reranker settles the order.</p></article>
     <article><div class="art" id="c2"><div class="mini mark"><small>guide / routing, line 305</small><p>Optional segments</p><p><mark>Use braces to define optional segments in a route path.</mark> When the segment is not present, the parameter is omitted from req.params.</p></div></div><h3>The sentence is marked</h3><p>You see the words in their place on the original page, so checking takes a glance.</p></article>
@@ -73,7 +81,7 @@
 
 <section class="band" id="results">
   <div class="in">
-    <header class="head"><h2>Thirty-five questions,<br><em>eight ways to search</em></h2><p>Each bar is one question the docs can answer. Gold means the right passage came first. Pick a method to see what it finds and what it loses.</p></header>
+    <header class="head"><h2 data-ty="bars">Thirty-five questions,<br><em>eight ways to search</em></h2><p>Each bar is one question the docs can answer. Gold means the right passage came first. Pick a method to see what it finds and what it loses.</p></header>
     <div class="board"><div class="tabs" id="methods" role="group" aria-label="Retrieval method"></div>
       <div class="grid" id="grid"></div>
       <div class="read"><p class="n"><b id="top1">0</b><span>of 35 first</span></p><p class="n"><b id="top3">0</b><span>of 35 in the top three</span></p><p class="say" id="say" aria-live="polite">Point at a bar to read its question.</p></div>
@@ -83,7 +91,7 @@
 </section>
 
 <section class="sec two">
-  <header class="head"><h2>What it<br><em>doesn't do yet</em></h2></header>
+  <header class="head"><h2 data-ty="rub">What it<br><em>doesn't do yet</em></h2></header>
   <dl data-group>
     <div><dt>It answers 11 of 35</dt><dd>Without a language model it is cautious: 11 right, 6 wrong, 18 refused. A model would write better answers. That run needs an API key, so there is no number for it here.</dd></div>
     <div><dt>The test is small</dt><dd>I wrote the questions, for one set of docs. One question is worth 2.9 points, so a gap of one or two means little.</dd></div>
@@ -93,18 +101,18 @@
 
 <section class="end">
   <div class="frame short" data-frame><div class="pic"><canvas class="wave" aria-hidden="true"></canvas></div>
-    <div class="card"><h2>Bring your own files</h2><p>Drop in up to eight text files and ask. They stay in memory for an hour and are never written to disk.</p><a class="pill" href="/app">Try your documents <i aria-hidden="true">→</i></a></div></div>
+    <div class="card"><h2 data-ty="tray">Bring your own files</h2><p>Drop in up to eight text files and ask. They stay in memory for an hour and are never written to disk.</p><a class="pill" href="/app">Try your documents <i aria-hidden="true">→</i></a></div></div>
 </section>
 </main>
 
 <footer class="foot">
   <div class="top">
-    <div class="say2"><p class="big">Ask it something<br><em>you can check.</em></p><a class="pill light" href="/app">Ask the docs <i aria-hidden="true">→</i></a></div>
+    <div class="say2"><p class="big" data-ty="under">Ask it something<br><em>you can check.</em></p><a class="pill light" href="/app">Ask the docs <i aria-hidden="true">→</i></a></div>
     <nav aria-label="Product"><b>Product</b><a href="/app">Ask the Express docs</a><a href="/app">Use your own files</a><a href="/lab">Retrieval lab</a></nav>
     <nav aria-label="Evidence"><b>Evidence</b><a href="#sift">How a search narrows</a><a href="#results">All 35 questions</a><a href="https://github.com/karthik1122-code/documind/tree/main/eval/results">Raw test results</a></nav>
     <nav aria-label="Project"><b>Project</b><a href="https://github.com/karthik1122-code/documind">Source code</a><a href="https://karthikuppari.vercel.app/">Built by Karthik Uppari</a></nav>
   </div>
-  <div class="land"><div class="wordmark" aria-hidden="true">Footnote</div><canvas class="wave" aria-hidden="true"></canvas></div>
+  <div class="land"><canvas class="wave" aria-hidden="true"></canvas></div>
   <p class="fine">Docs: Express 5, © The Express Contributors, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Not affiliated with Express.</p>
 </footer>
 <script src="/landing.js" type="module"></script>

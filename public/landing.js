@@ -1,10 +1,11 @@
 import { reveal, animate, inView, still } from '/reveal.js';
 import { trace } from '/trace.js';
+import { zoom } from '/zoom.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== '') n.textContent = text; return n; };
 const wait = ms => new Promise(r => setTimeout(r, still ? 0 : ms));
 const page = f => f.replace(/__/g, ' / ').replace('.mdx', '');
-reveal();
+reveal(); zoom();
 
 /* ---------- the window: the real pipeline, asked live ---------- */
 const ASKS = [['Optional route paths', 'How do I make part of a route path optional?'], ['Turn on debug logs', "How do I turn on all of Express's internal debug logs?"], ['Run .ts files', 'Which Node.js version can run .ts files directly?'], ['Stop CSRF attacks', 'How do I protect against CSRF attacks?']];
